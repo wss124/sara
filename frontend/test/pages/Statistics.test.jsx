@@ -22,7 +22,15 @@ function estatisticas(extra = {}) {
       { dia: 'Segunda', taxa: 50, periodosOcupados: 12 },
       { dia: 'Terça', taxa: 40, periodosOcupados: 10 },
     ],
-    pedidos: { total: 20, aprovados: 12, pendentes: 3, recusados: 4, cancelados: 1, taxaAprovacao: 75 },
+    pedidos: {
+      total: 20,
+      aprovados: 12,
+      pendentes: 3,
+      recusados: 4,
+      cancelados: 1,
+      expirados: 0,
+      taxaAprovacao: 75,
+    },
     tempoResposta: { mediaHoras: 4.2, decididos: 16 },
     pedidosPorSemana: [
       { semana: '2026-11-02', total: 5 },
@@ -126,6 +134,23 @@ describe('Statistics', () => {
     const semanas = painel('Pedidos por semana');
     expect(within(semanas).getByText('09/11')).toBeInTheDocument();
     expect(within(semanas).getByText('8')).toBeInTheDocument();
+  });
+
+  it('mostra os pedidos expirados na situação dos pedidos', async () => {
+    const user = userEvent.setup();
+    carregarEstatisticas.mockResolvedValue(
+      estatisticas({
+        pedidos: { total: 10, aprovados: 6, pendentes: 0, recusados: 2, cancelados: 0, expirados: 2, taxaAprovacao: 75 },
+      })
+    );
+    render(<Statistics />);
+    await screen.findByText('Taxa de ocupação');
+
+    await user.click(screen.getByText('Tabelas'));
+
+    const expirados = within(painel('Situação dos pedidos')).getByText('Expirados').closest('tr');
+    expect(within(expirados).getByText('2')).toBeInTheDocument();
+    expect(within(expirados).getByText('20%')).toBeInTheDocument();
   });
 
   it('pede o cadastro de turnos quando não há nenhum', async () => {

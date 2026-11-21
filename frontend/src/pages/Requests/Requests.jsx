@@ -104,6 +104,7 @@ function Requests() {
           { label: `Concluídas (${contar('CONCLUIDA')})`, value: 'CONCLUIDA' },
           { label: `Recusadas (${contar('RECUSADA')})`, value: 'RECUSADA' },
           { label: `Canceladas (${contar('CANCELADA')})`, value: 'CANCELADA' },
+          { label: `Expiradas (${contar('EXPIRADA')})`, value: 'EXPIRADA' },
         ]}
       />
 
@@ -153,6 +154,11 @@ function Requests() {
                 {s.motivoRecusa && <span className="request-meta">Motivo da recusa: {s.motivoRecusa}</span>}
                 {s.motivoCancelamento && (
                   <span className="request-meta">Cancelada pelo administrador: {s.motivoCancelamento}</span>
+                )}
+                {s.status === 'EXPIRADA' && (
+                  <span className="request-meta">
+                    Não foi analisada antes do horário de início. Se ainda precisar, fale com o administrador.
+                  </span>
                 )}
                 {s.devolvidoEm && (
                   <span className="request-meta">

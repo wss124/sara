@@ -179,6 +179,20 @@ describe('Approvals', () => {
     expect(await screen.findByText('Nenhuma solicitação encontrada.')).toBeInTheDocument();
   });
 
+  it('mostra o pedido expirado sem ações e permite filtrar por ele', async () => {
+    const user = userEvent.setup();
+    listarSolicitacoes.mockResolvedValue([pedido(1, { status: 'EXPIRADA' })]);
+    render(<Approvals />);
+
+    const expirado = (await screen.findByText('Projetor Epson')).closest('.request-item');
+    expect(within(expirado).getByText('Expirada')).toBeInTheDocument();
+    expect(within(expirado).getByText(/Expirou sem decisão/)).toBeInTheDocument();
+    expect(within(expirado).queryByRole('button')).not.toBeInTheDocument();
+
+    await user.click(screen.getByText('Expiradas'));
+    await waitFor(() => expect(listarSolicitacoes).toHaveBeenLastCalledWith('EXPIRADA'));
+  });
+
   it('mostra o status e quem decidiu nos pedidos já analisados', async () => {
     listarSolicitacoes.mockResolvedValue([
       pedido(1, { status: 'RECUSADA', motivoRecusa: 'Sala em reforma', aprovadoPor: { nome: 'Admin' } }),

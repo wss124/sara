@@ -33,7 +33,7 @@ const ATALHOS = [
 ];
 
 // Cores das situações dos pedidos (paleta categórica, sempre na mesma ordem)
-const CORES_PEDIDOS = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100'];
+const CORES_PEDIDOS = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#8e8e93'];
 
 // "1 período ocupado" / "3 períodos ocupados"
 const periodos = (n) => (n === 1 ? '1 período ocupado' : `${n} períodos ocupados`);
@@ -254,6 +254,7 @@ function Conteudo({ dados, tabela }) {
                   { chave: 'pendentes', rotulo: 'Pendentes', valor: pedidos.pendentes },
                   { chave: 'recusados', rotulo: 'Recusados', valor: pedidos.recusados },
                   { chave: 'cancelados', rotulo: 'Cancelados', valor: pedidos.cancelados },
+                  { chave: 'expirados', rotulo: 'Expirados', valor: pedidos.expirados ?? 0 },
                 ].map((p, i) => ({ ...p, cor: CORES_PEDIDOS[i] }))}
               />
             </Painel>

@@ -151,6 +151,10 @@
   color: #999;
   background: #0000000a;
 }
+.status-expirada {
+  color: #8a6514;
+  background: #b7862a14;
+}
 
 /* ---------- Acessórios no pedido ---------- */
 .acessorios-pedido {

@@ -191,6 +191,9 @@ function Approvals() {
           {s.motivoCancelamento && (
             <span className="request-meta">Motivo do cancelamento: {s.motivoCancelamento}</span>
           )}
+          {s.status === 'EXPIRADA' && (
+            <span className="request-meta">Expirou sem decisão: o horário de início chegou antes da análise.</span>
+          )}
           {s.aprovadoPor && s.status !== 'PENDENTE' && !s.lancadoPor && (
             <span className="request-meta">
               {s.status === 'APROVADA' ? 'Aprovada' : 'Recusada'} por {s.aprovadoPor.nome}
@@ -327,6 +330,7 @@ function Approvals() {
           { label: 'Concluídas', value: 'CONCLUIDA' },
           { label: 'Recusadas', value: 'RECUSADA' },
           { label: 'Canceladas', value: 'CANCELADA' },
+          { label: 'Expiradas', value: 'EXPIRADA' },
           { label: 'Todas', value: 'TODAS' },
         ]}
       />
