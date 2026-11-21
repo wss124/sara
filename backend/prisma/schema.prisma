@@ -206,6 +206,9 @@ model Solicitacao {
 
   aprovadoPor   Usuario?          @relation("AprovacoesDoAdmin", fields: [aprovadoPorId], references: [id])
   aprovadoPorId String?
+  // Quando o admin aprovou ou recusou o pedido (mede o tempo de resposta).
+  // Fica vazio nas reservas lançadas pelo admin, que não passam por aprovação.
+  decididoEm    DateTime?
 
   // Entrega e devolução registradas pelo admin no balcão
   retiradoEm               DateTime?

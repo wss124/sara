@@ -36,6 +36,9 @@ export interface ReservaBase {
   dataFim: Date;
   devolvidoEm: Date | null;
   condicaoDevolucao: string | null;
+  lancadoPorId: string | null;
+  criadoEm: Date;
+  decididoEm: Date | null;
 }
 
 interface Entrada {
@@ -154,14 +157,29 @@ export function calcularEstatisticas({ inicio, fim, recursos, turnos, reservas, 
     };
   });
 
-  // Pedidos de professores que começam no período (o uso institucional é
-  // lançado pelo próprio admin e não passa pela aprovação)
+  // Pedidos de professores que começam no período. As reservas lançadas pelo
+  // admin (uso institucional ou em nome de um professor) não passam pela
+  // aprovação e ficam de fora.
   const pedidos = reservas.filter(
-    (r) => !r.institucional && r.dataInicio >= comecoPeriodo && r.dataInicio < fimPeriodo
+    (r) =>
+      !r.institucional &&
+      !r.lancadoPorId &&
+      r.dataInicio >= comecoPeriodo &&
+      r.dataInicio < fimPeriodo
   );
   const contar = (...status: string[]) => pedidos.filter((p) => status.includes(p.status)).length;
   const aprovados = contar(...STATUS_QUE_OCUPAM);
   const recusados = contar('RECUSADA');
+
+  // Tempo de resposta: do pedido até o admin aprovar ou recusar
+  const decididos = pedidos.filter((p) => p.decididoEm);
+  const esperaTotal = decididos.reduce(
+    (total, p) => total + (p.decididoEm!.getTime() - p.criadoEm.getTime()),
+    0
+  );
+  const mediaHoras = decididos.length
+    ? Math.round((esperaTotal / decididos.length / 3_600_000) * 10) / 10
+    : null;
 
   const semanas = new Map<string, number>();
   for (const dia of dias) semanas.set(segundaDaSemana(dia), 0);
@@ -196,6 +214,7 @@ export function calcularEstatisticas({ inicio, fim, recursos, turnos, reservas, 
       cancelados: contar('CANCELADA'),
       taxaAprovacao: porcentagem(aprovados, aprovados + recusados),
     },
+    tempoResposta: { mediaHoras, decididos: decididos.length },
     pedidosPorSemana: [...semanas].map(([semana, total]) => ({ semana, total })),
     ocorrencias: {
       devolucoesAtrasadas: terminamNoPeriodo.filter(devolvidaComAtraso).length,

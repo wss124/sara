@@ -248,7 +248,12 @@ export async function recusar(req: ReqComId, res: Response) {
 
     const { count } = await prisma.solicitacao.updateMany({
       where: { recorrenciaId: recorrencia.id, status: 'PENDENTE' },
-      data: { status: 'RECUSADA', aprovadoPorId: req.usuario!.id, motivoRecusa: motivo },
+      data: {
+        status: 'RECUSADA',
+        aprovadoPorId: req.usuario!.id,
+        motivoRecusa: motivo,
+        decididoEm: new Date(),
+      },
     });
     if (count === 0) return res.status(409).json({ error: 'A série não tem datas pendentes.' });
 

@@ -585,7 +585,7 @@ export async function aprovarPedido(id: string, adminId: string) {
       );
       return tx.solicitacao.update({
         where: { id },
-        data: { status: 'APROVADA', aprovadoPorId: adminId },
+        data: { status: 'APROVADA', aprovadoPorId: adminId, decididoEm: new Date() },
         include: incluirDetalhes,
       });
     });
@@ -643,7 +643,12 @@ export async function recusar(req: ReqComId, res: Response) {
 
     const atualizada = await prisma.solicitacao.update({
       where: { id },
-      data: { status: 'RECUSADA', aprovadoPorId: req.usuario!.id, motivoRecusa: motivo },
+      data: {
+        status: 'RECUSADA',
+        aprovadoPorId: req.usuario!.id,
+        motivoRecusa: motivo,
+        decididoEm: new Date(),
+      },
       include: incluirDetalhes,
     });
 

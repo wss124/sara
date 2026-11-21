@@ -131,6 +131,60 @@ describe('estatísticas de uso', () => {
     });
   });
 
+  it('calcula o tempo médio entre o pedido e a decisão do admin', async () => {
+    const admin = await criarUsuario('ADMIN');
+    const prof = await criarUsuario();
+    const sala = await criarRecurso({ tipo: 'SALA' });
+    const pedido = (
+      dia: string,
+      status: Status,
+      criadoEm: Date,
+      decididoEm: Date | null,
+      extra: Record<string, unknown> = {}
+    ) =>
+      prisma.solicitacao.create({
+        data: {
+          usuarioId: prof.id,
+          recursoId: sala.id,
+          status,
+          dataInicio: instanteNoFuso(dia, '07:00'),
+          dataFim: instanteNoFuso(dia, '11:00'),
+          criadoEm,
+          decididoEm,
+          ...extra,
+        },
+      });
+    const em = (dia: string, hora: string) => instanteNoFuso(dia, hora);
+
+    // Aprovado em 2h, recusado em 10h, aprovado (e já usado) em 30 min
+    await pedido('2026-10-05', 'APROVADA', em('2026-10-01', '08:00'), em('2026-10-01', '10:00'));
+    await pedido('2026-10-06', 'RECUSADA', em('2026-10-01', '08:00'), em('2026-10-01', '18:00'));
+    await pedido('2026-10-07', 'CONCLUIDA', em('2026-10-02', '09:00'), em('2026-10-02', '09:30'));
+    // Ainda sem decisão: não entra na média
+    await pedido('2026-10-08', 'PENDENTE', em('2026-10-03', '09:00'), null);
+    // Reserva lançada pelo admin para o professor: não é pedido
+    await pedido('2026-10-09', 'APROVADA', em('2026-10-03', '09:00'), null, { lancadoPorId: admin.id });
+
+    const res = await api()
+      .get('/estatisticas?inicio=2026-10-05&fim=2026-10-09')
+      .set('Authorization', admin.auth);
+
+    // (2 + 10 + 0,5) / 3 = 4,17 h
+    expect(res.body.tempoResposta).toEqual({ mediaHoras: 4.2, decididos: 3 });
+    // A reserva lançada pelo admin também fica fora da contagem de pedidos
+    expect(res.body.pedidos).toMatchObject({ total: 4, aprovados: 2, pendentes: 1, recusados: 1 });
+  });
+
+  it('não tem tempo médio quando nenhum pedido foi decidido', async () => {
+    const admin = await criarUsuario('ADMIN');
+
+    const res = await api()
+      .get('/estatisticas?inicio=2026-10-05&fim=2026-10-09')
+      .set('Authorization', admin.auth);
+
+    expect(res.body.tempoResposta).toEqual({ mediaHoras: null, decididos: 0 });
+  });
+
   it('usa os últimos 30 dias quando o período não é informado', async () => {
     const admin = await criarUsuario('ADMIN');
 

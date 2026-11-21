@@ -45,6 +45,9 @@ export async function estatisticas(req: Request, res: Response) {
           dataFim: true,
           devolvidoEm: true,
           condicaoDevolucao: true,
+          lancadoPorId: true,
+          criadoEm: true,
+          decididoEm: true,
         },
       }),
     ]);
