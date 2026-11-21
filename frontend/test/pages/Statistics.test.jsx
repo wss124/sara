@@ -23,6 +23,7 @@ function estatisticas(extra = {}) {
       { dia: 'Terça', taxa: 40, periodosOcupados: 10 },
     ],
     pedidos: { total: 20, aprovados: 12, pendentes: 3, recusados: 4, cancelados: 1, taxaAprovacao: 75 },
+    tempoResposta: { mediaHoras: 4.2, decididos: 16 },
     pedidosPorSemana: [
       { semana: '2026-11-02', total: 5 },
       { semana: '2026-11-09', total: 8 },
@@ -63,6 +64,25 @@ describe('Statistics', () => {
     // 150,5 h + 2 h, arredondado
     expect(screen.getByText('153 h')).toBeInTheDocument();
     expect(screen.getByText('em 22 dias úteis')).toBeInTheDocument();
+  });
+
+  it('mostra o tempo médio de resposta aos pedidos', async () => {
+    render(<Statistics />);
+
+    const tile = (await screen.findByText('Tempo médio de resposta')).closest('.stats-tile');
+    expect(within(tile).getByText('4,2 h')).toBeInTheDocument();
+    expect(within(tile).getByText('do pedido à decisão, em 16 pedidos')).toBeInTheDocument();
+  });
+
+  it('indica quando ainda não há pedidos decididos no período', async () => {
+    carregarEstatisticas.mockResolvedValue(
+      estatisticas({ tempoResposta: { mediaHoras: null, decididos: 0 } })
+    );
+    render(<Statistics />);
+
+    const tile = (await screen.findByText('Tempo médio de resposta')).closest('.stats-tile');
+    expect(within(tile).getByText('—')).toBeInTheDocument();
+    expect(within(tile).getByText('nenhum pedido decidido no período')).toBeInTheDocument();
   });
 
   it('desenha os gráficos com os valores de cada recurso', async () => {

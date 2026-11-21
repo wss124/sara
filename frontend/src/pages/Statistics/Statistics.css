@@ -13,6 +13,12 @@
 .stats-filtros .page-segmented {
   align-self: center;
 }
+/* Indicadores: quantos couberem por linha, todos com a mesma largura */
+.stats-indicadores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
+}
 .stats-tile {
   cursor: default;
 }

@@ -5,6 +5,7 @@ import {
   FileTextOutlined,
   CheckCircleOutlined,
   FieldTimeOutlined,
+  HourglassOutlined,
   InfoCircleOutlined,
   WarningOutlined,
   ToolOutlined,
@@ -13,6 +14,7 @@ import {
 import dayjs from 'dayjs';
 import { carregarEstatisticas } from '../../services/estatisticaService';
 import { BarrasHorizontais, Colunas, BarraSegmentada } from './Graficos';
+import { formatarDuracao } from '../../utils/format';
 import '../Requests/Requests.css';
 import '../Home/Home.css';
 import './Statistics.css';
@@ -102,7 +104,8 @@ function Statistics() {
 }
 
 function Conteudo({ dados, tabela }) {
-  const { ocupacao, porRecurso, porTurno, porDiaDaSemana, pedidos, pedidosPorSemana, ocorrencias } = dados;
+  const { ocupacao, porRecurso, porTurno, porDiaDaSemana, pedidos, tempoResposta, pedidosPorSemana, ocorrencias } =
+    dados;
   const horasTotais = porRecurso.reduce((s, r) => s + r.horasReservadas, 0);
   const semTurnos = porTurno.length === 0;
 
@@ -129,6 +132,15 @@ function Conteudo({ dados, tabela }) {
       cor: '#2f7d55',
     },
     {
+      titulo: 'Tempo médio de resposta',
+      valor: formatarDuracao(tempoResposta.mediaHoras),
+      sub: tempoResposta.decididos
+        ? `do pedido à decisão, em ${tempoResposta.decididos} pedido${tempoResposta.decididos === 1 ? '' : 's'}`
+        : 'nenhum pedido decidido no período',
+      icone: <HourglassOutlined />,
+      cor: '#6b4fa3',
+    },
+    {
       titulo: 'Horas reservadas',
       valor: `${Math.round(horasTotais)} h`,
       sub: `em ${dados.periodo.diasUteis} dias úteis`,
@@ -139,22 +151,20 @@ function Conteudo({ dados, tabela }) {
 
   return (
     <div className="stats">
-      <Row gutter={[16, 16]}>
+      <div className="stats-indicadores">
         {indicadores.map((i) => (
-          <Col xs={24} sm={12} lg={6} key={i.titulo}>
-            <div className="stat-card stats-tile">
-              <div className="stat-icon" style={{ color: i.cor, background: `${i.cor}1a` }}>
-                {i.icone}
-              </div>
-              <div>
-                <div className="stat-value">{i.valor}</div>
-                <div className="stat-title">{i.titulo}</div>
-                <div className="stats-tile-sub">{i.sub}</div>
-              </div>
+          <div className="stat-card stats-tile" key={i.titulo}>
+            <div className="stat-icon" style={{ color: i.cor, background: `${i.cor}1a` }}>
+              {i.icone}
             </div>
-          </Col>
+            <div>
+              <div className="stat-value">{i.valor}</div>
+              <div className="stat-title">{i.titulo}</div>
+              <div className="stats-tile-sub">{i.sub}</div>
+            </div>
+          </div>
         ))}
-      </Row>
+      </div>
 
       <Row gutter={[16, 16]}>
         <Col xs={24} xl={14}>

@@ -64,3 +64,12 @@ export function responsavelPela(reserva) {
     ? `Uso institucional${reserva.observacao ? ` · ${reserva.observacao}` : ''}`
     : reserva.usuario.nome;
 }
+
+// Duração em horas para leitura: "30 min", "4,2 h", "2,5 dias" ou "—"
+export function formatarDuracao(horas) {
+  if (horas === null || horas === undefined) return '—';
+  const decimal = (n) => n.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+  if (horas < 1) return `${Math.max(1, Math.round(horas * 60))} min`;
+  if (horas < 48) return `${decimal(horas)} h`;
+  return `${decimal(horas / 24)} dias`;
+}

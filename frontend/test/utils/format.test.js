@@ -3,6 +3,7 @@ import {
   descreverAcessorios,
   descreverDias,
   descreverSerie,
+  formatarDuracao,
   formatarPeriodo,
   getUsuarioLogado,
   periodoDaSolicitacao,
@@ -113,5 +114,27 @@ describe('responsavelPela', () => {
       'Uso institucional · Semana acadêmica'
     );
     expect(responsavelPela({ institucional: true })).toBe('Uso institucional');
+  });
+});
+
+describe('formatarDuracao', () => {
+  it('mostra minutos abaixo de uma hora', () => {
+    expect(formatarDuracao(0.5)).toBe('30 min');
+    expect(formatarDuracao(0.01)).toBe('1 min');
+  });
+
+  it('mostra horas com uma casa decimal até dois dias', () => {
+    expect(formatarDuracao(1)).toBe('1 h');
+    expect(formatarDuracao(4.2)).toBe('4,2 h');
+    expect(formatarDuracao(47.9)).toBe('47,9 h');
+  });
+
+  it('mostra dias a partir de 48 horas', () => {
+    expect(formatarDuracao(48)).toBe('2 dias');
+    expect(formatarDuracao(60)).toBe('2,5 dias');
+  });
+
+  it('mostra um traço quando não há valor', () => {
+    expect(formatarDuracao(null)).toBe('—');
   });
 });
