@@ -9,14 +9,18 @@ describe('disponibilidade por turno', () => {
   beforeEach(limparBanco);
 
   it('classifica o período: livre, parcial, ocupado por reservas emendadas e já começado', () => {
-    const inicio = daqui(48);
-    const fim = daqui(52);
-    const reserva = (de: number, ate: number) => ({ dataInicio: daqui(de), dataFim: daqui(ate) });
+    // Todas as datas a partir do mesmo instante: com daqui() a cada chamada,
+    // o milissegundo entre uma e outra fazia reservas encostadas se sobreporem
+    const agora = Date.now();
+    const em = (horas: number) => new Date(agora + horas * 3_600_000);
+    const inicio = em(48);
+    const fim = em(52);
+    const reserva = (de: number, ate: number) => ({ dataInicio: em(de), dataFim: em(ate) });
 
     expect(situacaoDoPeriodo(inicio, fim, [reserva(40, 48)])).toBe('LIVRE');
     expect(situacaoDoPeriodo(inicio, fim, [reserva(49, 50)])).toBe('PARCIAL');
     expect(situacaoDoPeriodo(inicio, fim, [reserva(50, 53), reserva(47, 50)])).toBe('OCUPADO');
-    expect(situacaoDoPeriodo(daqui(-1), fim, [])).toBe('ENCERRADO');
+    expect(situacaoDoPeriodo(em(-1), fim, [])).toBe('ENCERRADO');
   });
 
   it('soma dias de calendário atravessando o mês', () => {
