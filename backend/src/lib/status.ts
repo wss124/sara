@@ -7,6 +7,7 @@ export const STATUS_SOLICITACAO: StatusSolicitacao[] = [
   'EM_ANDAMENTO',
   'CONCLUIDA',
   'CANCELADA',
+  'EXPIRADA',
 ];
 
 // Reservas que ocupam o horário do recurso: aprovadas e já retiradas.

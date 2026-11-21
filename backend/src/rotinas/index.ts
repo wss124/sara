@@ -1,10 +1,12 @@
 import { avisarAtrasos } from './atrasos';
+import { expirarPendentes } from './expiracao';
 import { lembrarRetiradas, lembrarDevolucoes, enviarResumoDiario } from './lembretes';
 
-// Intervalo entre as verificações periódicas (atrasos e lembretes)
+// Intervalo entre as verificações periódicas (expiração, atrasos e lembretes)
 const INTERVALO_MS = Number(process.env.INTERVALO_ROTINAS_SEG ?? 60) * 1000;
 
 const ROTINAS: [string, (agora: Date) => Promise<unknown>][] = [
+  ['expiração de pedidos', expirarPendentes],
   ['atrasos', avisarAtrasos],
   ['lembretes de retirada', lembrarRetiradas],
   ['lembretes de devolução', lembrarDevolucoes],

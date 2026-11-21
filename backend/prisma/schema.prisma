@@ -43,6 +43,8 @@ enum StatusSolicitacao {
   EM_ANDAMENTO
   CONCLUIDA
   CANCELADA
+  // Pendente que chegou ao horário de início sem decisão do admin
+  EXPIRADA
 }
 
 model Usuario {

@@ -34,6 +34,10 @@ export function pedidoRecusado(r: ReservaEmail, motivo: string | null) {
   paraProfessor(r, () => templates.pedidoRecusado(r, motivo));
 }
 
+export function pedidoExpirado(r: ReservaEmail) {
+  paraProfessor(r, () => templates.pedidoExpirado(r));
+}
+
 export function reservaLancada(r: ReservaEmail) {
   paraProfessor(r, () => templates.reservaLancada(r));
 }

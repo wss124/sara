@@ -192,6 +192,20 @@ export function pedidoRecusado(r: ReservaEmail, motivo: string | null): Email {
   });
 }
 
+export function pedidoExpirado(r: ReservaEmail): Email {
+  return montar({
+    para: r.usuario.email,
+    assunto: `Pedido expirado: ${r.recurso.nome}`,
+    titulo: 'Seu pedido expirou',
+    paragrafos: [
+      `Olá, ${primeiroNome(r.usuario.nome)}. Seu pedido não foi analisado antes do horário de início e expirou.`,
+      'Se ainda precisar do recurso, procure o administrador para uma reserva de última hora.',
+    ],
+    reserva: r,
+    link: { texto: 'Fazer outro pedido', caminho: '/requests' },
+  });
+}
+
 export function reservaLancada(r: ReservaEmail): Email {
   return montar({
     para: r.usuario.email,

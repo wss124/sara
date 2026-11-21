@@ -121,6 +121,7 @@ describe('estatísticas de uso', () => {
       pendentes: 0,
       recusados: 1,
       cancelados: 1,
+      expirados: 0,
       taxaAprovacao: 80,
     });
     expect(res.body.pedidosPorSemana).toEqual([{ semana: '2026-10-05', total: 6 }]);

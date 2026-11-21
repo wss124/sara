@@ -212,6 +212,8 @@ export function calcularEstatisticas({ inicio, fim, recursos, turnos, reservas, 
       pendentes: contar('PENDENTE'),
       recusados,
       cancelados: contar('CANCELADA'),
+      // Sem decisão do admin até o início: ficam fora da taxa de aprovação
+      expirados: contar('EXPIRADA'),
       taxaAprovacao: porcentagem(aprovados, aprovados + recusados),
     },
     tempoResposta: { mediaHoras, decididos: decididos.length },
