@@ -5,18 +5,19 @@
 }
 
 /* ---------- Saudação ---------- */
-/* Card branco simples: data e saudação à esquerda, atalho à direita */
+/* Faixa compacta no azul-marinho do sistema: data e saudação à esquerda,
+   atalho à direita */
 .home-hero {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
-  padding: 20px 24px;
+  padding: 22px 28px;
   border-radius: 20px;
-  border-left: 4px solid #b7862a;
-  background: #fff;
-  box-shadow: 0 10px 30px rgba(19, 38, 80, 0.08);
+  color: #fff;
+  background: linear-gradient(135deg, #0b2149 0%, #050f24 100%);
+  box-shadow: 0 14px 36px rgba(19, 38, 80, 0.22);
 }
 .home-hero-date {
   display: block;
@@ -25,14 +26,24 @@
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--texto-suave);
+  color: #e8c874;
 }
 .home-hero h1 {
   margin: 0;
   font-size: 24px;
   font-weight: 700;
   line-height: 1.2;
+  color: #fff;
+}
+.home-hero .ant-btn {
+  border: none;
   color: #0b2149;
+  background: #e8c874;
+  box-shadow: none;
+}
+.home-hero .ant-btn:hover {
+  color: #0b2149 !important;
+  background: #f0d68f !important;
 }
 
 /* ---------- Cards de estatísticas ---------- */
