@@ -299,7 +299,7 @@ describe('Home (dashboard)', () => {
       const user = abrir();
       await screen.findByText('Olá, Ana!');
 
-      await user.click(screen.getByRole('button', { name: /Atualizado às 15:00:00/ }));
+      await user.click(screen.getByRole('button', { name: /atualizado às 15:00:00/ }));
       await waitFor(() => expect(carregarDashboard).toHaveBeenCalledTimes(2));
     });
 

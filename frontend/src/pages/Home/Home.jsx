@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Row, Col, Progress, Segmented, Empty, Spin, Button, message } from 'antd';
+import { Row, Col, Progress, Segmented, Empty, Spin, Button, Tooltip, message } from 'antd';
 import {
   AppstoreOutlined,
   FieldTimeOutlined,
@@ -273,22 +273,25 @@ function Home() {
 
       <div className="home-section-header">
         <h2 className="home-section-title">Visão geral</h2>
-        <div className="home-refresh-area">
-          <span
+        {/* Selo discreto: o painel se atualiza sozinho; o horário fica na dica
+            e o clique força uma nova carga */}
+        <Tooltip
+          title={`${
+            aoVivo
+              ? 'O painel muda sozinho assim que algo acontece.'
+              : 'Sem conexão em tempo real; o painel atualiza a cada minuto.'
+          } Atualizado às ${dayjs(dados.geradoEm).format('HH:mm:ss')}. Clique para atualizar.`}
+        >
+          <button
+            type="button"
             className={`home-live${aoVivo ? ' is-on' : ''}`}
-            title={
-              aoVivo
-                ? 'O painel muda sozinho assim que algo acontece no sistema.'
-                : 'Sem conexão em tempo real; o painel atualiza a cada minuto.'
-            }
+            onClick={carregar}
+            aria-label={`Atualizar painel (atualizado às ${dayjs(dados.geradoEm).format('HH:mm:ss')})`}
           >
-            <i /> {aoVivo ? 'Ao vivo' : 'Reconectando'}
-          </span>
-          <button type="button" className="home-refresh" onClick={carregar}>
-            <ReloadOutlined spin={atualizando} /> Atualizado às{' '}
-            {dayjs(dados.geradoEm).format('HH:mm:ss')}
+            {atualizando ? <ReloadOutlined spin /> : <i />}
+            <span>{aoVivo ? 'Ao vivo' : 'Reconectando'}</span>
           </button>
-        </div>
+        </Tooltip>
       </div>
 
       {isAdmin && recursos.atrasados > 0 && (

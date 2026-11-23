@@ -102,47 +102,42 @@
 }
 .home-section-header {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
 }
-.home-refresh {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0;
-  border: none;
-  background: none;
-  font: inherit;
-  font-size: 13px;
-  color: var(--texto-secundario);
-  cursor: pointer;
-}
-.home-refresh:hover {
-  color: #2b5797;
-}
-.home-refresh-area {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
-}
-/* Indicador da conexão em tempo real */
+/* Selo "Ao vivo": clicável para forçar a atualização */
 .home-live {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
+  padding: 3px 10px;
+  border: none;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
   color: var(--texto-secundario);
+  background: rgba(19, 38, 80, 0.06);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.home-live:hover {
+  background: rgba(19, 38, 80, 0.12);
 }
 .home-live i {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: #bbb;
 }
 .home-live.is-on {
   color: #237804;
+  background: rgba(82, 196, 26, 0.1);
+}
+.home-live.is-on:hover {
+  background: rgba(82, 196, 26, 0.18);
 }
 .home-live.is-on i {
   background: #52c41a;
