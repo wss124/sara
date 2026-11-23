@@ -3,6 +3,7 @@ import { Table, Select, Segmented, Alert, Tag, message } from 'antd';
 import dayjs from 'dayjs';
 import { listarUsuarios, alterarPerfil } from '../../services/usuarioService';
 import { getUsuarioLogado } from '../../utils/format';
+import AbasDaSecao from '../../components/AbasDaSecao';
 import '../Requests/Requests.css';
 
 const PERFIS = [
@@ -73,6 +74,7 @@ function Users() {
 
   return (
     <div className="page">
+      <AbasDaSecao secao="configuracoes" />
       <header className="page-header">
         <div>
           <h1>Usuários</h1>

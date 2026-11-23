@@ -56,6 +56,38 @@
   color: var(--texto-secundario);
 }
 
+/* Abas que ligam telas da mesma seção (ex.: Recursos | Acessórios) */
+.secao-abas {
+  display: flex;
+  gap: 4px;
+  align-self: flex-start;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(19, 38, 80, 0.07);
+}
+.secao-aba {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 18px;
+  border-radius: 999px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--texto-secundario);
+  transition: background 0.2s, color 0.2s;
+}
+.secao-aba:hover {
+  color: var(--marinho);
+}
+.secao-aba.is-active {
+  font-weight: 600;
+  color: var(--marinho);
+  background: var(--superficie);
+  box-shadow: 0 2px 8px rgba(19, 38, 80, 0.12);
+}
+
 /* Botão principal das páginas (ex.: "Novo recurso") */
 .page-primary-button {
   border: none;

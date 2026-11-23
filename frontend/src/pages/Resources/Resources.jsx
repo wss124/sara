@@ -47,6 +47,7 @@ import AgendaSemanalModal from '../../components/AgendaSemanalModal';
 import { listarAcessorios, definirKitRecurso } from '../../services/acessorioService';
 import KitEditor from './KitEditor';
 import { CAPAS_PADRAO, capaDoRecurso } from '../../utils/recursoFoto';
+import AbasDaSecao from '../../components/AbasDaSecao';
 import './Resources.css';
 import { validarFormulario } from '../../utils/formulario';
 
@@ -245,6 +246,7 @@ function Resources() {
 
   return (
     <div className="page">
+      {isAdmin && <AbasDaSecao secao="inventario" />}
       <header className="page-header">
         <div>
           <h1>Recursos acadêmicos</h1>

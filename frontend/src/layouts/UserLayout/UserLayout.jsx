@@ -6,13 +6,12 @@ import {
   UserOutlined,
   LogoutOutlined,
   AuditOutlined,
-  TeamOutlined,
   SwapOutlined,
-  PaperClipOutlined,
-  ClockCircleOutlined,
+  SettingOutlined,
   BarChartOutlined,
 } from '@ant-design/icons';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { ENTRADA_DO_MENU } from '../../utils/secoes';
 import './UserLayout.css';
 
 const { Sider, Content } = Layout;
@@ -50,9 +49,8 @@ function UserLayout() {
           { key: '/approvals', icon: <AuditOutlined />, label: 'Aprovações' },
           { key: '/handovers', icon: <SwapOutlined />, label: 'Retiradas e devoluções' },
           { key: '/statistics', icon: <BarChartOutlined />, label: 'Estatísticas' },
-          { key: '/accessories', icon: <PaperClipOutlined />, label: 'Acessórios' },
-          { key: '/shifts', icon: <ClockCircleOutlined />, label: 'Turnos e prazos' },
-          { key: '/users', icon: <TeamOutlined />, label: 'Usuários' },
+          // Turnos e prazos + Usuários; as abas ficam no topo das duas telas
+          { key: '/shifts', icon: <SettingOutlined />, label: 'Configurações' },
         ]
       : []),
     {
@@ -77,7 +75,7 @@ function UserLayout() {
         <Menu
           mode="inline"
           items={menuItems}
-          selectedKeys={[location.pathname]}
+          selectedKeys={[ENTRADA_DO_MENU[location.pathname] ?? location.pathname]}
           onClick={({ key }) => navigate(key)}
         />
 
