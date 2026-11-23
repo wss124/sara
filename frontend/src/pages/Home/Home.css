@@ -5,35 +5,34 @@
 }
 
 /* ---------- Saudação ---------- */
-/* Minimalista: sem fundo, só a data, a saudação e uma linha de apoio */
+/* Card branco simples: data e saudação à esquerda, atalho à direita */
 .home-hero {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 4px 0 8px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 20px 24px;
+  border-radius: 20px;
+  border-left: 4px solid #b7862a;
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(19, 38, 80, 0.08);
 }
 .home-hero-date {
-  font-size: 13px;
+  display: block;
+  margin-bottom: 2px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #b7862a;
-}
-.home-hero-date::first-letter {
-  text-transform: uppercase;
+  color: var(--texto-suave);
 }
 .home-hero h1 {
   margin: 0;
-  font-size: 30px;
+  font-size: 24px;
   font-weight: 700;
   line-height: 1.2;
   color: #0b2149;
-}
-.home-hero p {
-  max-width: 560px;
-  margin: 0;
-  font-size: 15px;
-  color: var(--texto-secundario);
 }
 
 /* ---------- Cards de estatísticas ---------- */
@@ -403,6 +402,6 @@
 /* ---------- Responsivo ---------- */
 @media (max-width: 768px) {
   .home-hero h1 {
-    font-size: 24px;
+    font-size: 21px;
   }
 }

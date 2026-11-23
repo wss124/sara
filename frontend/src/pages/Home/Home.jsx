@@ -10,6 +10,7 @@ import {
   ReloadOutlined,
   ToolOutlined,
   UserOutlined,
+  FileTextOutlined,
   CalendarOutlined,
   EnvironmentOutlined,
 } from '@ant-design/icons';
@@ -237,12 +238,17 @@ function Home() {
   return (
     <div className="home">
       <section className="home-hero">
-        <span className="home-hero-date">{dayjs().format('dddd, D [de] MMMM')}</span>
-        <h1>{primeiroNome ? `Olá, ${primeiroNome}!` : 'Bem-vindo ao SARA'}</h1>
-        <p>
-          Consulte recursos acadêmicos, verifique sua disponibilidade e
-          acompanhe suas solicitações em um só lugar.
-        </p>
+        <div>
+          <span className="home-hero-date">{dayjs().format('dddd, D [de] MMMM')}</span>
+          <h1>{primeiroNome ? `Olá, ${primeiroNome}!` : 'Bem-vindo ao SARA'}</h1>
+        </div>
+        <Button
+          type="primary"
+          icon={isAdmin ? <AuditOutlined /> : <FileTextOutlined />}
+          onClick={() => navigate(isAdmin ? '/approvals' : '/requests')}
+        >
+          {isAdmin ? 'Analisar pedidos' : 'Minhas solicitações'}
+        </Button>
       </section>
 
       <div className="home-section-header">
