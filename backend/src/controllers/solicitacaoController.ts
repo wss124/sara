@@ -32,7 +32,7 @@ function listaDeIds(valor: unknown): string[] | undefined {
 type ReqComId = Request<{ id: string }>;
 
 export const incluirDetalhes = {
-  recurso: { select: { id: true, nome: true, tipo: true, localizacao: true } },
+  recurso: { select: { id: true, nome: true, tipo: true, localizacao: true, foto: true } },
   usuario: { select: { id: true, nome: true, email: true, perfil: true } },
   aprovadoPor: { select: { id: true, nome: true } },
   lancadoPor: { select: { id: true, nome: true } },
