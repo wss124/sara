@@ -237,18 +237,12 @@ function Home() {
   return (
     <div className="home">
       <section className="home-hero">
-        <span className="home-deco home-deco-circle" />
-        <span className="home-deco home-deco-plus">+</span>
-        <span className="home-deco home-deco-dots" />
-
-        <div className="home-hero-content">
-          <span className="home-hero-tag">SARA</span>
-          <h1>{primeiroNome ? `Olá, ${primeiroNome}!` : 'Bem-vindo ao SARA'}</h1>
-          <p>
-            Consulte recursos acadêmicos, verifique sua disponibilidade e
-            acompanhe suas solicitações em um só lugar.
-          </p>
-        </div>
+        <span className="home-hero-date">{dayjs().format('dddd, D [de] MMMM')}</span>
+        <h1>{primeiroNome ? `Olá, ${primeiroNome}!` : 'Bem-vindo ao SARA'}</h1>
+        <p>
+          Consulte recursos acadêmicos, verifique sua disponibilidade e
+          acompanhe suas solicitações em um só lugar.
+        </p>
       </section>
 
       <div className="home-section-header">
