@@ -9,6 +9,9 @@ import {
   AuditOutlined,
   ReloadOutlined,
   ToolOutlined,
+  UserOutlined,
+  CalendarOutlined,
+  EnvironmentOutlined,
 } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { carregarDashboard, ouvirAtualizacoes } from '../../services/dashboardService';
@@ -50,6 +53,27 @@ function seloDaAgenda(reserva) {
   if (reserva.status === 'EM_ANDAMENTO') return 'Em uso';
   if (dayjs().isAfter(reserva.dataInicio)) return 'Aguardando retirada';
   return null;
+}
+
+const NOMES_TIPO = { SALA: 'Sala', EQUIPAMENTO: 'Equipamento' };
+
+// Linha de apoio do card: quem está com o recurso, quando é a próxima reserva
+// ou onde ele fica
+function detalheDoRecurso(r) {
+  if (r.atual && r.ocupadoAgora) return { icone: <UserOutlined />, texto: responsavelPela(r.atual) };
+  if (r.situacao === 'LIVRE') return { icone: <CalendarOutlined />, texto: descreverProxima(r.proxima) };
+  if (r.localizacao) return { icone: <EnvironmentOutlined />, texto: r.localizacao };
+  return null;
+}
+
+// Rótulo do filtro com a quantidade de recursos naquela situação
+function rotuloFiltro(texto, quantidade) {
+  return (
+    <span className="occupancy-filter">
+      <span>{texto}</span>
+      <span className="occupancy-filter-count">{quantidade}</span>
+    </span>
+  );
 }
 
 function hora(data) {
@@ -187,12 +211,17 @@ function Home() {
         },
   ];
 
-  const ocupacaoFiltrada = ocupacao.filter((r) => {
-    if (filtro === 'OCUPADOS') return r.ocupadoAgora;
-    if (filtro === 'LIVRES') return r.situacao === 'LIVRE';
-    if (filtro === 'MANUTENCAO') return r.situacao === 'EM_MANUTENCAO' || r.situacao === 'INDISPONIVEL';
+  const passaNoFiltro = (r, f) => {
+    if (f === 'OCUPADOS') return r.ocupadoAgora;
+    if (f === 'LIVRES') return r.situacao === 'LIVRE';
+    if (f === 'MANUTENCAO') return r.situacao === 'EM_MANUTENCAO' || r.situacao === 'INDISPONIVEL';
     return true;
-  });
+  };
+  const ocupacaoFiltrada = ocupacao.filter((r) => passaNoFiltro(r, filtro));
+  const opcoesFiltro = FILTROS.map((f) => ({
+    value: f.value,
+    label: rotuloFiltro(f.label, ocupacao.filter((r) => passaNoFiltro(r, f.value)).length),
+  }));
 
   // Agenda do dia filtrada pelas reservas que caem no turno escolhido
   const turnoFiltro = turnos.find((t) => t.id === turnoAgenda);
@@ -284,7 +313,7 @@ function Home() {
                   {recursos.ocupados} de {recursos.total} recursos em uso ({taxa}%)
                 </span>
               </div>
-              <Segmented options={FILTROS} value={filtro} onChange={setFiltro} />
+              <Segmented options={opcoesFiltro} value={filtro} onChange={setFiltro} />
             </div>
 
             <Progress
@@ -297,24 +326,34 @@ function Home() {
               <Empty description="Nenhum recurso nesta situação" />
             ) : (
               <div className="occupancy-grid">
-                {ocupacaoFiltrada.map((r) => (
-                  <div key={r.id} className={`occupancy-item ${SITUACOES[r.situacao].className}`}>
-                    <div className="occupancy-top">
-                      <img className="occupancy-thumb" src={capaDoRecurso(r)} alt="" loading="lazy" />
-                      <span className="occupancy-name">
-                        <span className="occupancy-icon">{ICONES_TIPO[r.tipo]}</span> {r.nome}
-                      </span>
-                    </div>
-                    <span className="occupancy-state">{SITUACOES[r.situacao].texto(r)}</span>
-                    <span className="occupancy-detail">
-                      {r.atual && r.ocupadoAgora
-                        ? responsavelPela(r.atual)
-                        : r.situacao === 'LIVRE'
-                          ? descreverProxima(r.proxima)
-                          : r.localizacao || ''}
-                    </span>
-                  </div>
-                ))}
+                {ocupacaoFiltrada.map((r) => {
+                  const detalhe = detalheDoRecurso(r);
+                  return (
+                    <article key={r.id} className={`occupancy-item ${SITUACOES[r.situacao].className}`}>
+                      <div className="occupancy-cover">
+                        <img src={capaDoRecurso(r)} alt="" loading="lazy" />
+                        <span className="occupancy-type">
+                          {ICONES_TIPO[r.tipo]} {NOMES_TIPO[r.tipo]}
+                        </span>
+                      </div>
+                      <div className="occupancy-body">
+                        <span className="occupancy-name" title={r.nome}>
+                          {r.nome}
+                        </span>
+                        <span className="occupancy-state">
+                          <i className="occupancy-dot" />
+                          <span>{SITUACOES[r.situacao].texto(r)}</span>
+                        </span>
+                        {detalhe && (
+                          <span className="occupancy-detail">
+                            {detalhe.icone}
+                            <span>{detalhe.texto}</span>
+                          </span>
+                        )}
+                      </div>
+                    </article>
+                  );
+                })}
               </div>
             )}
           </section>
