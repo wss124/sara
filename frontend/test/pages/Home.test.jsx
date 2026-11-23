@@ -141,7 +141,7 @@ describe('Home (dashboard)', () => {
       expect(within(card('Aguardando aprovação')).getByText('2')).toBeInTheDocument();
       expect(screen.queryByText('Solicitações para aprovar')).not.toBeInTheDocument();
       // Atraso é assunto do balcão do admin
-      expect(screen.queryByText(/devolução atrasada\./)).not.toBeInTheDocument();
+      expect(screen.queryByRole('region', { name: 'Devoluções atrasadas' })).not.toBeInTheDocument();
     });
 
     it('mostra ao admin os pendentes gerais, a manutenção e o alerta de atraso', async () => {
@@ -151,9 +151,15 @@ describe('Home (dashboard)', () => {
       expect(await screen.findByText('Olá, Carlos!')).toBeInTheDocument();
       expect(within(card('Solicitações para aprovar')).getByText('7')).toBeInTheDocument();
       expect(within(card('Em manutenção ou indisponíveis')).getByText('1')).toBeInTheDocument();
-      expect(screen.getByText('1 recurso(s) com devolução atrasada.')).toBeInTheDocument();
+      // O aviso lista o recurso atrasado, com quem está e há quanto tempo
+      const aviso = within(screen.getByRole('region', { name: 'Devoluções atrasadas' }));
+      expect(aviso.getByText('1 devolução atrasada')).toBeInTheDocument();
+      expect(aviso.getByText('Projetor Epson')).toBeInTheDocument();
+      expect(aviso.getByText('Uso institucional · Semana acadêmica')).toBeInTheDocument();
+      expect(aviso.getByText('há 5 h')).toBeInTheDocument();
+      expect(aviso.getByText('era até 10:00')).toBeInTheDocument();
 
-      await user.click(screen.getByRole('button', { name: 'Ver no balcão' }));
+      await user.click(screen.getByRole('button', { name: /Ver no balcão/ }));
       expect(screen.getByText('destino: /handovers')).toBeInTheDocument();
     });
 

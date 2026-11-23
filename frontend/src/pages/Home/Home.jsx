@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Row, Col, Progress, Segmented, Empty, Spin, Alert, Button, message } from 'antd';
+import { Row, Col, Progress, Segmented, Empty, Spin, Button, message } from 'antd';
 import {
   AppstoreOutlined,
   FieldTimeOutlined,
@@ -11,6 +11,8 @@ import {
   ToolOutlined,
   UserOutlined,
   FileTextOutlined,
+  WarningFilled,
+  ArrowRightOutlined,
   CalendarOutlined,
   EnvironmentOutlined,
 } from '@ant-design/icons';
@@ -75,6 +77,19 @@ function rotuloFiltro(texto, quantidade) {
       <span className="occupancy-filter-count">{quantidade}</span>
     </span>
   );
+}
+
+// Quantos atrasados aparecem no aviso; o resto fica no balcão
+const MAX_ATRASADOS = 3;
+
+// "há 25 min", "há 2 h", "há 1 h 30 min", "há 3 dias"
+function tempoDeAtraso(fim) {
+  const minutos = Math.max(1, dayjs().diff(fim, 'minute'));
+  if (minutos < 60) return `há ${minutos} min`;
+  const horas = Math.floor(minutos / 60);
+  if (horas >= 48) return `há ${Math.floor(horas / 24)} dias`;
+  const resto = minutos % 60;
+  return resto ? `há ${horas} h ${resto} min` : `há ${horas} h`;
 }
 
 function hora(data) {
@@ -212,6 +227,11 @@ function Home() {
         },
   ];
 
+  // Mais atrasado primeiro
+  const atrasados = ocupacao
+    .filter((r) => r.situacao === 'ATRASADO' && r.atual)
+    .sort((a, b) => dayjs(a.atual.dataFim).diff(b.atual.dataFim));
+
   const passaNoFiltro = (r, f) => {
     if (f === 'OCUPADOS') return r.ocupadoAgora;
     if (f === 'LIVRES') return r.situacao === 'LIVRE';
@@ -272,16 +292,45 @@ function Home() {
       </div>
 
       {isAdmin && recursos.atrasados > 0 && (
-        <Alert
-          type="error"
-          showIcon
-          title={`${recursos.atrasados} recurso(s) com devolução atrasada.`}
-          action={
-            <Button size="small" danger onClick={() => navigate('/handovers')}>
-              Ver no balcão
+        <section className="late-panel" aria-label="Devoluções atrasadas">
+          <div className="late-panel-header">
+            <span className="late-panel-icon">
+              <WarningFilled />
+            </span>
+            <div className="late-panel-titulo">
+              <strong>
+                {recursos.atrasados === 1
+                  ? '1 devolução atrasada'
+                  : `${recursos.atrasados} devoluções atrasadas`}
+              </strong>
+              <span>Registre a devolução no balcão ou fale com o responsável.</span>
+            </div>
+            <Button danger onClick={() => navigate('/handovers')}>
+              Ver no balcão <ArrowRightOutlined />
             </Button>
-          }
-        />
+          </div>
+
+          {atrasados.length > 0 && (
+            <ul className="late-list">
+              {atrasados.slice(0, MAX_ATRASADOS).map((r) => (
+                <li key={r.id}>
+                  <img src={capaDoRecurso(r)} alt="" loading="lazy" />
+                  <div className="late-info">
+                    <span className="late-nome">{r.nome}</span>
+                    <span className="late-quem">{responsavelPela(r.atual)}</span>
+                  </div>
+                  <div className="late-tempo">
+                    <strong>{tempoDeAtraso(r.atual.dataFim)}</strong>
+                    <span>era até {hora(r.atual.dataFim)}</span>
+                  </div>
+                </li>
+              ))}
+              {atrasados.length > MAX_ATRASADOS && (
+                <li className="late-mais">e mais {atrasados.length - MAX_ATRASADOS} no balcão</li>
+              )}
+            </ul>
+          )}
+        </section>
       )}
 
       <Row gutter={[16, 16]}>
