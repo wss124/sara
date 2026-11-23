@@ -229,8 +229,17 @@ export function reservaCanceladaParaAdmins(r: ReservaEmail, admins: string[]): E
   });
 }
 
-export function recursoForaDeUso(r: ReservaEmail, estado: 'EM_MANUTENCAO' | 'INDISPONIVEL'): Email {
-  const situacao = estado === 'EM_MANUTENCAO' ? 'entrou em manutenção' : 'ficou indisponível';
+// Por que o recurso saiu de uso: mudança de estado ou cadastro desativado
+export type MotivoForaDeUso = 'EM_MANUTENCAO' | 'INDISPONIVEL' | 'DESATIVADO';
+
+const SITUACAO_FORA_DE_USO: Record<MotivoForaDeUso, string> = {
+  EM_MANUTENCAO: 'entrou em manutenção',
+  INDISPONIVEL: 'ficou indisponível',
+  DESATIVADO: 'foi desativado',
+};
+
+export function recursoForaDeUso(r: ReservaEmail, estado: MotivoForaDeUso): Email {
+  const situacao = SITUACAO_FORA_DE_USO[estado];
   return montar({
     para: r.usuario.email,
     assunto: `Atenção: ${r.recurso.nome} ${situacao}`,

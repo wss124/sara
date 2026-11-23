@@ -545,7 +545,7 @@ const MENSAGEM_JA_APROVADA = 'Já existe uma reserva aprovada nesse horário. Re
 export async function aprovarPedido(id: string, adminId: string) {
   const solicitacao = await prisma.solicitacao.findUnique({
     where: { id },
-    include: { recurso: { select: { estado: true } }, acessorios: true },
+    include: { recurso: { select: { estado: true, ativo: true } }, acessorios: true },
   });
 
   if (!solicitacao) {
@@ -553,6 +553,9 @@ export async function aprovarPedido(id: string, adminId: string) {
   }
   if (solicitacao.status !== 'PENDENTE') {
     throw new ErroNegocio(409, 'Apenas solicitações pendentes podem ser aprovadas.');
+  }
+  if (!solicitacao.recurso.ativo) {
+    throw new ErroNegocio(409, 'O recurso foi desativado e não pode receber reservas.');
   }
   const bloqueio = MOTIVO_BLOQUEIO[solicitacao.recurso.estado];
   if (bloqueio) {

@@ -131,6 +131,13 @@ export async function atualizar(req: ReqComId, res: Response) {
       return res.status(404).json({ error: 'Recurso não encontrado.' });
     }
 
+    const desativando = ativo === false && existe.ativo;
+    if (desativando && existe.estado === 'EM_USO') {
+      return res.status(409).json({
+        error: 'O recurso está em uso. Registre a devolução antes de desativá-lo.',
+      });
+    }
+
     const recurso = await prisma.recurso.update({
       where: { id },
       data: {
@@ -141,6 +148,15 @@ export async function atualizar(req: ReqComId, res: Response) {
         ...(typeof ativo === 'boolean' ? { ativo } : {}),
       },
     });
+
+    // Ao desativar, as reservas aprovadas que ainda vão acontecer voltam para o
+    // admin decidir (como na manutenção) e os professores são avisados.
+    // Novos pedidos e aprovações para o recurso inativo já são recusados.
+    if (desativando) {
+      const reservasAfetadas = await buscarReservasFuturas(id);
+      notificar.recursoForaDeUso(reservasAfetadas, 'DESATIVADO');
+      return res.json({ ...recurso, reservasAfetadas });
+    }
 
     return res.json(recurso);
   } catch (error) {

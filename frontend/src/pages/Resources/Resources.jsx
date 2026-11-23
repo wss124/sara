@@ -214,8 +214,12 @@ function Resources() {
 
   const alternarAtivo = async (recurso) => {
     try {
-      await atualizarRecurso(recurso.id, { ativo: !recurso.ativo });
+      const resultado = await atualizarRecurso(recurso.id, { ativo: !recurso.ativo });
       carregar();
+      // Ao desativar, mostra as reservas aprovadas que ainda vão acontecer
+      if (resultado?.reservasAfetadas?.length) {
+        setAfetadas({ recurso: recurso.nome, reservas: resultado.reservasAfetadas });
+      }
     } catch (error) {
       message.error(error.response?.data?.error || 'Erro ao atualizar recurso.');
     }
