@@ -53,6 +53,12 @@ model Usuario {
   perfil    Perfil   @default(PROFESSOR)
   criadoEm  DateTime @default(now())
 
+  // Confirmação do e-mail institucional: a conta só entra depois de clicar no
+  // link enviado no cadastro. Guardamos só o hash do token do link.
+  emailConfirmadoEm       DateTime?
+  tokenConfirmacaoHash    String?   @unique
+  tokenConfirmacaoExpiraEm DateTime?
+
   solicitacoes      Solicitacao[] @relation("SolicitacoesDoUsuario")
   solicitacoesAprovadas Solicitacao[] @relation("AprovacoesDoAdmin")
   reservasLancadas      Solicitacao[] @relation("LancamentosDoAdmin")

@@ -79,3 +79,11 @@ export const limiteDeCadastro = limitarTentativas({
   chave: (req) => String(req.ip),
   conta: (status) => status === 201,
 });
+
+// Reenvio do link de confirmação: até 5 por IP em 1 hora
+export const limiteDeReenvio = limitarTentativas({
+  maximo: 5,
+  janelaMs: 60 * MINUTO,
+  mensagem: 'Muitos pedidos de reenvio.',
+  chave: (req) => String(req.ip),
+});

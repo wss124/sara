@@ -9,7 +9,12 @@ describe('limite de tentativas', () => {
   beforeEach(async () => {
     await limparBanco();
     await prisma.usuario.create({
-      data: { nome: 'Ana', email: EMAIL, senha: await bcrypt.hash('certa123', 4) },
+      data: {
+        nome: 'Ana',
+        email: EMAIL,
+        senha: await bcrypt.hash('certa123', 4),
+        emailConfirmadoEm: new Date(),
+      },
     });
   });
 

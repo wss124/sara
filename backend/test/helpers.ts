@@ -29,6 +29,7 @@ export async function criarUsuario(perfil: 'PROFESSOR' | 'ADMIN' = 'PROFESSOR') 
       email: `usuario${contador}@prp.uespi.br`,
       senha: 'hash-irrelevante',
       perfil,
+      emailConfirmadoEm: new Date(),
     },
   });
   const token = jwt.sign({ id: usuario.id, perfil: usuario.perfil }, JWT_SECRET);

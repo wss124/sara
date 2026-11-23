@@ -21,6 +21,10 @@ function paraAdmins(montar: (admins: string[]) => Email) {
     .catch((error) => console.error('Erro ao buscar administradores para e-mail:', error));
 }
 
+export function confirmacaoDeEmail(u: { nome: string; email: string }, token: string, validadeHoras: number) {
+  enviarEmSegundoPlano(templates.confirmacaoDeEmail(u, token, validadeHoras));
+}
+
 export function pedidoCriado(r: ReservaEmail) {
   paraProfessor(r, () => templates.pedidoRecebido(r));
   paraAdmins((admins) => templates.novoPedidoParaAdmins(r, admins));
