@@ -244,8 +244,8 @@ function Resources() {
   };
 
   return (
-    <div className="resources">
-      <header className="resources-header">
+    <div className="page">
+      <header className="page-header">
         <div>
           <h1>Recursos acadêmicos</h1>
           <p>Salas e equipamentos disponíveis para agendamento.</p>
@@ -255,7 +255,7 @@ function Resources() {
             type="primary"
             size="large"
             icon={<PlusOutlined />}
-            className="resources-new"
+            className="page-primary-button"
             onClick={() => abrirModal()}
           >
             Novo recurso

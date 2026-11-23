@@ -61,7 +61,7 @@
 .viz-hbar-label {
   overflow: hidden;
   font-size: 13px;
-  color: #555;
+  color: var(--texto-secundario);
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -81,7 +81,7 @@
   font-size: 13px;
   font-weight: 600;
   text-align: right;
-  color: #333;
+  color: var(--texto);
   font-variant-numeric: tabular-nums;
 }
 
@@ -121,7 +121,7 @@
   margin-bottom: 4px;
   font-size: 12px;
   font-weight: 600;
-  color: #333;
+  color: var(--texto);
   font-variant-numeric: tabular-nums;
 }
 .viz-col-label {
@@ -174,7 +174,7 @@
   align-items: center;
   gap: 8px;
   font-size: 13px;
-  color: #555;
+  color: var(--texto-secundario);
 }
 .viz-legend i {
   flex-shrink: 0;
@@ -184,7 +184,7 @@
 }
 .viz-legend strong {
   margin-left: auto;
-  color: #333;
+  color: var(--texto);
   font-variant-numeric: tabular-nums;
 }
 .viz-legend small {
@@ -209,13 +209,13 @@
   padding: 10px 12px;
   border-radius: 12px;
   font-size: 13px;
-  color: #555;
+  color: var(--texto-secundario);
   background: #f6f7f9;
 }
 .stats-ocorrencias strong {
   margin-left: auto;
   font-size: 16px;
-  color: #333;
+  color: var(--texto);
 }
 .stats-ocorrencia-icone {
   color: var(--texto-suave);

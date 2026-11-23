@@ -84,17 +84,16 @@ function Users() {
         type="info"
         showIcon
         title="A mudança de perfil vale a partir do próximo login do usuário."
-        style={{ marginBottom: 16 }}
       />
 
       <Segmented
+        className="page-segmented"
         value={filtro}
         onChange={(valor) => {
           setLoading(true);
           setFiltro(valor);
         }}
         options={[{ value: 'TODOS', label: 'Todos' }, ...PERFIS]}
-        style={{ marginBottom: 16 }}
       />
 
       <Table

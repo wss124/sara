@@ -51,7 +51,7 @@
   margin: 8px 0 0;
   font-size: 20px;
   font-weight: 700;
-  color: #555;
+  color: var(--marinho);
 }
 .stat-card {
   display: flex;
@@ -87,7 +87,7 @@
   font-size: 28px;
   font-weight: 700;
   line-height: 1.1;
-  color: #333;
+  color: var(--texto);
 }
 .stat-title {
   font-size: 13px;
@@ -289,7 +289,7 @@
   margin: 0;
   font-size: 17px;
   font-weight: 700;
-  color: #333;
+  color: var(--texto);
 }
 .home-panel-sub {
   font-size: 13px;
@@ -512,7 +512,7 @@
 }
 .agenda-resource {
   font-weight: 600;
-  color: #333;
+  color: var(--texto);
 }
 .agenda-user {
   font-size: 12px;

@@ -73,13 +73,17 @@
   background: rgba(255, 255, 255, 0.12);
 }
 
+/* Conteúdo centralizado, com largura máxima para não esticar em telas grandes */
 .user-content {
-  margin: 24px;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 32px 36px 48px;
 }
 
 /* ---------- Responsivo ---------- */
 @media (max-width: 768px) {
   .user-content {
-    margin: 16px 16px 0;
+    padding: 20px 16px 32px;
   }
 }
