@@ -73,41 +73,12 @@
   background: rgba(255, 255, 255, 0.12);
 }
 
-/* ---------- Header ---------- */
-.user-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin: 24px 24px 0;
-  padding: 0 24px !important;
-  border-radius: 20px;
-  background: #fff !important;
-  box-shadow: 0 10px 30px rgba(19, 38, 80, 0.08);
-}
-.user-header-title {
-  font-weight: 600;
-  color: #555;
-}
-.user-header-user {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: #555;
-}
-.user-header-user .ant-avatar {
-  background: linear-gradient(135deg, #0b2149 0%, #050f24 100%);
-}
-
 .user-content {
   margin: 24px;
 }
 
 /* ---------- Responsivo ---------- */
 @media (max-width: 768px) {
-  .user-header-title {
-    display: none;
-  }
-  .user-header,
   .user-content {
     margin: 16px 16px 0;
   }

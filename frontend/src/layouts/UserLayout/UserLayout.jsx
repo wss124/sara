@@ -1,4 +1,4 @@
-import { Layout, Menu, Avatar } from 'antd';
+import { Layout, Menu } from 'antd';
 import {
   HomeOutlined,
   AppstoreOutlined,
@@ -15,7 +15,7 @@ import {
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import './UserLayout.css';
 
-const { Header, Sider, Content } = Layout;
+const { Sider, Content } = Layout;
 
 function getUser() {
   try {
@@ -87,17 +87,6 @@ function UserLayout() {
       </Sider>
 
       <Layout>
-        <Header className="user-header">
-          <span className="user-header-title">
-            Sistema de Alocação de Recursos Acadêmicos
-          </span>
-
-          <div className="user-header-user">
-            <span>{user?.nome}</span>
-            <Avatar icon={<UserOutlined />} />
-          </div>
-        </Header>
-
         <Content className="user-content">
           <Outlet />
         </Content>
