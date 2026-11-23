@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { autenticar, somenteAdmin } from '../middlewares/auth';
-import { previa, criar, aprovar, recusar, cancelar } from '../controllers/recorrenciaController';
+import { previa, criar, lancar, aprovar, recusar, cancelar } from '../controllers/recorrenciaController';
 
 const router = Router();
 
@@ -12,6 +12,7 @@ router.post('/', criar);
 router.delete('/:id', cancelar);
 
 // Administrador
+router.post('/reservas', somenteAdmin, lancar);
 router.patch('/:id/aprovar', somenteAdmin, aprovar);
 router.patch('/:id/recusar', somenteAdmin, recusar);
 

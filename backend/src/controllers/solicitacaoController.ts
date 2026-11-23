@@ -53,7 +53,7 @@ function mensagemEmFalta(nomes: string[]) {
 
 // Dentro da transação: trava os acessórios e confere se ainda há unidades
 // livres para o período. Lança ErroNegocio se faltar algum.
-async function garantirAcessorios(
+export async function garantirAcessorios(
   tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0],
   itens: ItemPedido[],
   inicio: Date,
