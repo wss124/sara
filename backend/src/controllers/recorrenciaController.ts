@@ -274,7 +274,11 @@ export async function cancelar(req: ReqComId, res: Response) {
     }
 
     const [removidas, canceladas] = await prisma.$transaction([
-      prisma.solicitacao.deleteMany({ where: { recorrenciaId: recorrencia.id, status: 'PENDENTE' } }),
+      // Pendentes também ficam no histórico como canceladas (não são apagadas)
+      prisma.solicitacao.updateMany({
+        where: { recorrenciaId: recorrencia.id, status: 'PENDENTE' },
+        data: { status: 'CANCELADA', canceladoEm: new Date() },
+      }),
       prisma.solicitacao.updateMany({
         where: { recorrenciaId: recorrencia.id, status: 'APROVADA', dataInicio: { gt: new Date() } },
         data: { status: 'CANCELADA', canceladoEm: new Date() },
