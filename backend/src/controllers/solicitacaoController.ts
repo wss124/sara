@@ -53,7 +53,7 @@ function mensagemEmFalta(nomes: string[]) {
 
 // Dentro da transação: trava os acessórios e confere se ainda há unidades
 // livres para o período. Lança ErroNegocio se faltar algum.
-async function garantirAcessorios(
+export async function garantirAcessorios(
   tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0],
   itens: ItemPedido[],
   inicio: Date,
@@ -545,7 +545,7 @@ const MENSAGEM_JA_APROVADA = 'Já existe uma reserva aprovada nesse horário. Re
 export async function aprovarPedido(id: string, adminId: string) {
   const solicitacao = await prisma.solicitacao.findUnique({
     where: { id },
-    include: { recurso: { select: { estado: true } }, acessorios: true },
+    include: { recurso: { select: { estado: true, ativo: true } }, acessorios: true },
   });
 
   if (!solicitacao) {
@@ -553,6 +553,9 @@ export async function aprovarPedido(id: string, adminId: string) {
   }
   if (solicitacao.status !== 'PENDENTE') {
     throw new ErroNegocio(409, 'Apenas solicitações pendentes podem ser aprovadas.');
+  }
+  if (!solicitacao.recurso.ativo) {
+    throw new ErroNegocio(409, 'O recurso foi desativado e não pode receber reservas.');
   }
   const bloqueio = MOTIVO_BLOQUEIO[solicitacao.recurso.estado];
   if (bloqueio) {
@@ -668,24 +671,41 @@ export async function cancelar(req: ReqComId, res: Response) {
       return res.status(404).json({ error: 'Solicitação não encontrada.' });
     }
 
-    if (solicitacao.status === 'PENDENTE') {
-      await prisma.solicitacao.delete({ where: { id } });
-      return res.status(204).send();
-    }
-
-    if (solicitacao.status === 'APROVADA' && solicitacao.dataFim > new Date()) {
-      const cancelada = await prisma.solicitacao.update({
-        where: { id },
-        data: { status: 'CANCELADA', canceladoEm: new Date() },
-        include: incluirDetalhes,
+    const agora = new Date();
+    const podeCancelar =
+      solicitacao.status === 'PENDENTE' ||
+      (solicitacao.status === 'APROVADA' && solicitacao.dataFim > agora);
+    if (!podeCancelar) {
+      return res.status(409).json({
+        error: 'Só é possível cancelar pedidos pendentes ou reservas aprovadas ainda não retiradas.',
       });
-      notificar.canceladaPeloProfessor(cancelada);
-      return res.json(cancelada);
     }
 
-    return res.status(409).json({
-      error: 'Só é possível cancelar pedidos pendentes ou reservas aprovadas ainda não retiradas.',
+    // O pedido fica no histórico como CANCELADO (não é apagado). A escrita só
+    // acontece se a situação ainda for a lida acima: se o admin aprovou, recusou
+    // ou registrou a retirada nesse meio-tempo, nada muda e o professor é avisado.
+    const { count } = await prisma.solicitacao.updateMany({
+      where: {
+        id,
+        status: solicitacao.status,
+        ...(solicitacao.status === 'APROVADA' ? { dataFim: { gt: agora } } : {}),
+      },
+      data: { status: 'CANCELADA', canceladoEm: agora },
     });
+    if (count === 0) {
+      return res.status(409).json({
+        error: 'A situação deste pedido acabou de mudar. Atualize a página e tente de novo.',
+      });
+    }
+
+    const cancelada = await prisma.solicitacao.findUniqueOrThrow({
+      where: { id },
+      include: incluirDetalhes,
+    });
+    // O admin só é avisado quando havia reserva aprovada; pedido pendente
+    // cancelado apenas sai da fila de aprovação
+    if (solicitacao.status === 'APROVADA') notificar.canceladaPeloProfessor(cancelada);
+    return res.json(cancelada);
   } catch (error) {
     console.error(error);
     return res.status(500).json({ error: 'Erro ao cancelar solicitação.' });

@@ -140,6 +140,25 @@ ${tabela}
   return { para: c.para, assunto: c.assunto, html, texto };
 }
 
+// Link de confirmação enviado no cadastro
+export function confirmacaoDeEmail(
+  u: { nome: string; email: string },
+  token: string,
+  validadeHoras: number
+): Email {
+  return montar({
+    para: u.email,
+    assunto: 'Confirme seu e-mail no SARA',
+    titulo: 'Confirme seu e-mail',
+    paragrafos: [
+      `Olá, ${primeiroNome(u.nome)}! Recebemos o seu cadastro no SARA.`,
+      'Para ativar a conta, confirme que este e-mail é seu pelo botão abaixo.',
+    ],
+    destaque: `O link vale por ${validadeHoras} horas. Se você não se cadastrou, ignore esta mensagem.`,
+    link: { texto: 'Confirmar meu e-mail', caminho: `/confirmar-email?token=${encodeURIComponent(token)}` },
+  });
+}
+
 export function pedidoRecebido(r: ReservaEmail): Email {
   return montar({
     para: r.usuario.email,
@@ -229,8 +248,17 @@ export function reservaCanceladaParaAdmins(r: ReservaEmail, admins: string[]): E
   });
 }
 
-export function recursoForaDeUso(r: ReservaEmail, estado: 'EM_MANUTENCAO' | 'INDISPONIVEL'): Email {
-  const situacao = estado === 'EM_MANUTENCAO' ? 'entrou em manutenção' : 'ficou indisponível';
+// Por que o recurso saiu de uso: mudança de estado ou cadastro desativado
+export type MotivoForaDeUso = 'EM_MANUTENCAO' | 'INDISPONIVEL' | 'DESATIVADO';
+
+const SITUACAO_FORA_DE_USO: Record<MotivoForaDeUso, string> = {
+  EM_MANUTENCAO: 'entrou em manutenção',
+  INDISPONIVEL: 'ficou indisponível',
+  DESATIVADO: 'foi desativado',
+};
+
+export function recursoForaDeUso(r: ReservaEmail, estado: MotivoForaDeUso): Email {
+  const situacao = SITUACAO_FORA_DE_USO[estado];
   return montar({
     para: r.usuario.email,
     assunto: `Atenção: ${r.recurso.nome} ${situacao}`,

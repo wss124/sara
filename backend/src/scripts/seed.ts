@@ -81,7 +81,7 @@ async function main() {
       prisma.usuario.upsert({
         where: { email: u.email },
         update: { perfil: u.perfil },
-        create: { ...u, senha },
+        create: { ...u, senha, emailConfirmadoEm: new Date() },
       })
     )
   );

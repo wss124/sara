@@ -12,6 +12,7 @@ import {
 import { listarTurnos } from '../../src/services/turnoService';
 import { listarUsuarios } from '../../src/services/usuarioService';
 import { obterConfiguracao } from '../../src/services/configuracaoService';
+import { lancarSerie, previaSerie } from '../../src/services/recorrenciaService';
 
 vi.mock('../../src/services/recursoService', () => ({ listarRecursos: vi.fn() }));
 vi.mock('../../src/services/solicitacaoService', () => ({
@@ -23,7 +24,11 @@ vi.mock('../../src/services/solicitacaoService', () => ({
 vi.mock('../../src/services/turnoService', () => ({ listarTurnos: vi.fn() }));
 vi.mock('../../src/services/usuarioService', () => ({ listarUsuarios: vi.fn() }));
 vi.mock('../../src/services/configuracaoService', () => ({ obterConfiguracao: vi.fn() }));
-vi.mock('../../src/services/recorrenciaService', () => ({ criarSerie: vi.fn(), previaSerie: vi.fn() }));
+vi.mock('../../src/services/recorrenciaService', () => ({
+  criarSerie: vi.fn(),
+  lancarSerie: vi.fn(),
+  previaSerie: vi.fn(),
+}));
 vi.mock('../../src/services/acessorioService', () => ({
   consultarDisponibilidadeAcessorios: vi.fn(),
 }));
@@ -190,7 +195,41 @@ describe('RequestModal', () => {
       expect(await screen.findByText('Nova reserva')).toBeInTheDocument();
       await waitFor(() => expect(listarUsuarios).toHaveBeenCalled());
       expect(obterConfiguracao).not.toHaveBeenCalled();
-      expect(screen.queryByText('Repetição')).not.toBeInTheDocument();
+      // O admin também pode lançar a reserva toda semana
+      expect(screen.getByText('Repetição')).toBeInTheDocument();
+    });
+
+    it('registra uma série institucional já aprovada', async () => {
+      previaSerie.mockResolvedValue([
+        { data: '2026-11-20', ok: true, inicio: '2026-11-20T17:00:00Z', fim: '2026-11-20T21:00:00Z' },
+        { data: '2026-11-27', ok: true, inicio: '2026-11-27T17:00:00Z', fim: '2026-11-27T21:00:00Z' },
+      ]);
+      lancarSerie.mockResolvedValue({ criadas: 2, puladas: [], pendentesConflitantes: 0 });
+      const { user, onCreated } = abrir({ admin: true, recursoInicial: 1, dataInicial: '2026-11-20' });
+
+      await user.click(await screen.findByText('Uso institucional'));
+      await user.click(await turno('Tarde'));
+      await user.click(screen.getByText('Toda semana'));
+      const ate = screen.getByLabelText('Repetir até');
+      await user.click(ate);
+      await user.type(ate, '27/11/2026{Enter}');
+      await user.type(screen.getByLabelText('Finalidade'), 'Reunião do colegiado');
+      await waitFor(() => expect(previaSerie).toHaveBeenCalled());
+      await user.click(screen.getByRole('button', { name: 'Registrar série' }));
+
+      await waitFor(() => expect(onCreated).toHaveBeenCalled());
+      expect(lancarSerie).toHaveBeenCalledWith(
+        expect.objectContaining({
+          recursoId: 1,
+          turnoId: 2,
+          diasSemana: [5],
+          dataInicio: '2026-11-20',
+          dataFim: '2026-11-27',
+          observacao: 'Reunião do colegiado',
+          institucional: true,
+        })
+      );
+      expect(lancarReserva).not.toHaveBeenCalled();
     });
 
     it('exige a finalidade no uso institucional e registra a reserva', async () => {

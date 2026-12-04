@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 
 import Login from '../pages/Login/Login';
 import Register from '../pages/Register/Register';
+import ConfirmarEmail from '../pages/ConfirmarEmail/ConfirmarEmail';
 import Home from '../pages/Home/Home';
 import Resources from '../pages/Resources/Resources';
 import Requests from '../pages/Requests/Requests';
@@ -24,6 +25,7 @@ function AppRoutes() {
         <Route path="/" element={<Navigate to="/login" replace />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/confirmar-email" element={<ConfirmarEmail />} />
 
         <Route
           element={
