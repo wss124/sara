@@ -586,11 +586,16 @@ export async function aprovarPedido(id: string, adminId: string) {
         solicitacao.dataFim,
         solicitacao.id
       );
-      return tx.solicitacao.update({
-        where: { id },
+      // Só aprova se o pedido continuar pendente: entre a leitura acima e
+      // aqui o professor pode ter cancelado ou a rotina pode tê-lo expirado
+      const { count } = await tx.solicitacao.updateMany({
+        where: { id, status: 'PENDENTE' },
         data: { status: 'APROVADA', aprovadoPorId: adminId, decididoEm: new Date() },
-        include: incluirDetalhes,
       });
+      if (count === 0) {
+        throw new ErroNegocio(409, 'Apenas solicitações pendentes podem ser aprovadas.');
+      }
+      return tx.solicitacao.findUniqueOrThrow({ where: { id }, include: incluirDetalhes });
     });
   } catch (error) {
     if (violouSobreposicao(error)) throw new ErroNegocio(409, MENSAGEM_JA_APROVADA);
