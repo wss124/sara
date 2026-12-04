@@ -4,95 +4,46 @@
   gap: 24px;
 }
 
-/* ---------- Banner de boas-vindas ---------- */
+/* ---------- Saudação ---------- */
+/* Faixa compacta no azul-marinho do sistema: data e saudação à esquerda,
+   atalho à direita */
 .home-hero {
-  position: relative;
-  padding: 40px 48px;
-  border-radius: 24px;
-  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 22px 28px;
+  border-radius: 20px;
   color: #fff;
   background: linear-gradient(135deg, #0b2149 0%, #050f24 100%);
-  box-shadow: 0 20px 50px rgba(19, 38, 80, 0.25);
+  box-shadow: 0 14px 36px rgba(19, 38, 80, 0.22);
 }
-.home-hero::before {
-  content: "";
-  position: absolute;
-  top: -120px;
-  right: 18%;
-  width: 280px;
-  height: 280px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.1);
-}
-.home-hero::after {
-  content: "";
-  position: absolute;
-  bottom: -160px;
-  right: -100px;
-  width: 360px;
-  height: 360px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.08);
-}
-.home-hero-content {
-  position: relative;
-  z-index: 1;
-  max-width: 560px;
-}
-.home-hero-tag {
-  display: inline-block;
-  margin-bottom: 14px;
-  padding: 4px 14px;
-  border-radius: 999px;
+.home-hero-date {
+  display: block;
+  margin-bottom: 2px;
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 2px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   color: #e8c874;
-  border: 1px solid rgba(232, 200, 116, 0.5);
-  background: rgba(232, 200, 116, 0.12);
 }
 .home-hero h1 {
-  margin: 0 0 12px;
-  color: #fff;
-  font-size: 34px;
-  font-weight: 700;
-  line-height: 1.15;
-}
-.home-hero p {
   margin: 0;
-  font-size: 16px;
-  color: rgba(255, 255, 255, 0.9);
-}
-
-/* Elementos decorativos (mesmo estilo do login) */
-.home-deco {
-  position: absolute;
-  z-index: 1;
-  pointer-events: none;
-}
-.home-deco-circle {
-  top: 24%;
-  right: 36%;
-  width: 18px;
-  height: 18px;
-  border: 2px solid rgba(255, 255, 255, 0.85);
-  border-radius: 50%;
-}
-.home-deco-plus {
-  bottom: 18%;
-  right: 30%;
-  font-size: 28px;
-  font-weight: 200;
-  line-height: 1;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
   color: #fff;
 }
-.home-deco-dots {
-  top: 18%;
-  right: 6%;
-  width: 70px;
-  height: 84px;
-  background-image: radial-gradient(#fff 2px, transparent 2.5px);
-  background-size: 14px 14px;
+.home-hero .ant-btn {
+  border: none;
+  color: #0b2149;
+  background: #e8c874;
+  box-shadow: none;
+}
+.home-hero .ant-btn:hover {
+  color: #0b2149 !important;
+  background: #f0d68f !important;
 }
 
 /* ---------- Cards de estatísticas ---------- */
@@ -100,7 +51,7 @@
   margin: 8px 0 0;
   font-size: 20px;
   font-weight: 700;
-  color: #555;
+  color: var(--marinho);
 }
 .stat-card {
   display: flex;
@@ -136,7 +87,7 @@
   font-size: 28px;
   font-weight: 700;
   line-height: 1.1;
-  color: #333;
+  color: var(--texto);
 }
 .stat-title {
   font-size: 13px;
@@ -151,47 +102,42 @@
 }
 .home-section-header {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
 }
-.home-refresh {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0;
-  border: none;
-  background: none;
-  font: inherit;
-  font-size: 13px;
-  color: var(--texto-secundario);
-  cursor: pointer;
-}
-.home-refresh:hover {
-  color: #2b5797;
-}
-.home-refresh-area {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
-}
-/* Indicador da conexão em tempo real */
+/* Selo "Ao vivo": clicável para forçar a atualização */
 .home-live {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
+  padding: 3px 10px;
+  border: none;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
   color: var(--texto-secundario);
+  background: rgba(19, 38, 80, 0.06);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.home-live:hover {
+  background: rgba(19, 38, 80, 0.12);
 }
 .home-live i {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: #bbb;
 }
 .home-live.is-on {
   color: #237804;
+  background: rgba(82, 196, 26, 0.1);
+}
+.home-live.is-on:hover {
+  background: rgba(82, 196, 26, 0.18);
 }
 .home-live.is-on i {
   background: #52c41a;
@@ -205,6 +151,120 @@
   50% {
     box-shadow: 0 0 0 5px rgba(82, 196, 26, 0);
   }
+}
+
+/* ---------- Devoluções atrasadas ---------- */
+.late-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 20px;
+  border: 1px solid rgba(176, 65, 62, 0.25);
+  border-left: 4px solid #b0413e;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(176, 65, 62, 0.1);
+}
+.late-panel-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.late-panel-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  font-size: 20px;
+  color: #b0413e;
+  background: rgba(176, 65, 62, 0.1);
+}
+.late-panel-titulo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 200px;
+}
+.late-panel-titulo strong {
+  font-family: var(--fonte-titulo);
+  font-size: 16px;
+  color: #8f2f2c;
+}
+.late-panel-titulo span {
+  font-size: 13px;
+  color: var(--texto-secundario);
+}
+
+.late-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.late-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(176, 65, 62, 0.06);
+}
+.late-list img {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  object-fit: cover;
+  background: #0b2149;
+}
+.late-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.late-nome,
+.late-quem {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.late-nome {
+  font-weight: 600;
+  color: var(--texto);
+}
+.late-quem {
+  font-size: 12.5px;
+  color: var(--texto-secundario);
+}
+.late-tempo {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+}
+.late-tempo strong {
+  font-size: 13px;
+  color: #b0413e;
+}
+.late-tempo span {
+  font-size: 12px;
+  color: var(--texto-suave);
+}
+.late-list li.late-mais {
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: #8f2f2c;
+  background: transparent;
+  border: 1px dashed rgba(176, 65, 62, 0.35);
 }
 
 /* ---------- Painéis (ocupação e agenda) ---------- */
@@ -229,55 +289,167 @@
   margin: 0;
   font-size: 17px;
   font-weight: 700;
-  color: #333;
+  color: var(--texto);
 }
 .home-panel-sub {
   font-size: 13px;
   color: var(--texto-secundario);
 }
 
-.occupancy-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-  gap: 12px;
-}
+/* ---------- Cards de recurso (ocupação em tempo real) ---------- */
+/* Cada situação define sua cor em --cor; o selo, o ponto e o contorno usam ela */
 .occupancy-item {
+  --cor: #2f7d55;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 14px 16px;
-  border-radius: 14px;
-  border-left: 4px solid;
+  overflow: hidden;
+  border: 1px solid #e6e9f0;
+  border-radius: 16px;
+  background: #fff;
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
 }
-.occupancy-item.is-free {
-  border-color: #2f7d55;
-  background: rgba(47, 125, 85, 0.07);
+.occupancy-item:hover {
+  transform: translateY(-3px);
+  border-color: transparent;
+  box-shadow: 0 12px 28px rgba(19, 38, 80, 0.12);
 }
-.occupancy-item.is-busy {
-  border-color: #b0413e;
-  background: rgba(176, 65, 62, 0.07);
-}
-.occupancy-item.is-waiting {
-  border-color: #b7862a;
-  background: rgba(183, 134, 42, 0.08);
-}
+.occupancy-item.is-free { --cor: #2f7d55; }
+.occupancy-item.is-busy { --cor: #b0413e; }
+.occupancy-item.is-waiting { --cor: #9a6b12; }
+.occupancy-item.is-late { --cor: #b0413e; }
+.occupancy-item.is-maintenance { --cor: #5f6673; }
+
+/* Atraso chama atenção: contorno vermelho e ponto pulsando */
 .occupancy-item.is-late {
   border-color: #b0413e;
-  background: rgba(176, 65, 62, 0.14);
+  box-shadow: 0 0 0 3px rgba(176, 65, 62, 0.15);
 }
-.occupancy-item.is-maintenance {
-  border-color: #999;
-  background: rgba(0, 0, 0, 0.04);
+.is-late .occupancy-dot {
+  animation: occupancy-alerta 1.6s ease-in-out infinite;
 }
-.is-waiting .occupancy-state {
-  color: #b7862a;
+@keyframes occupancy-alerta {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(176, 65, 62, 0.55);
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgba(176, 65, 62, 0);
+  }
 }
-.is-late .occupancy-state {
-  color: #b0413e;
+
+.occupancy-cover {
+  position: relative;
+  aspect-ratio: 16 / 8;
+  background: #0b2149;
 }
-.is-maintenance .occupancy-state {
+.occupancy-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Recurso parado fica em tons de cinza */
+.is-maintenance .occupancy-cover img {
+  filter: grayscale(1);
+  opacity: 0.7;
+}
+/* Faixa na base da foto para o rótulo do tipo ficar legível sobre qualquer imagem */
+.occupancy-cover::after {
+  content: "";
+  position: absolute;
+  inset: 45% 0 0;
+  background: linear-gradient(to top, rgba(5, 15, 36, 0.6), transparent);
+  pointer-events: none;
+}
+.occupancy-type {
+  position: absolute;
+  left: 10px;
+  bottom: 8px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.occupancy-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px 14px;
+}
+.occupancy-name {
+  overflow: hidden;
+  font-family: var(--fonte-titulo);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--texto);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.occupancy-state {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  max-width: 100%;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--cor);
+  background: color-mix(in srgb, var(--cor) 12%, transparent);
+}
+.occupancy-dot {
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cor);
+}
+.occupancy-detail {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 12.5px;
   color: var(--texto-secundario);
 }
+.occupancy-detail > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.occupancy-detail .anticon {
+  flex-shrink: 0;
+  color: var(--texto-suave);
+}
+
+/* Quantidade ao lado de cada filtro */
+.occupancy-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.occupancy-filter-count {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+  color: var(--texto-secundario);
+  background: rgba(19, 38, 80, 0.08);
+}
+.ant-segmented-item-selected .occupancy-filter-count {
+  color: #fff;
+  background: #14305c;
+}
+
 .agenda-selo {
   display: inline-block;
   align-self: flex-start;
@@ -289,13 +461,11 @@
   color: #2b5797;
   background: #2b57971a;
 }
-.occupancy-top {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
+.occupancy-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 14px;
 }
-.occupancy-thumb,
 .agenda-thumb {
   flex-shrink: 0;
   width: 40px;
@@ -303,30 +473,6 @@
   border-radius: 10px;
   object-fit: cover;
   background: #0b2149;
-}
-.occupancy-icon {
-  color: #2b5797;
-}
-.occupancy-name {
-  overflow: hidden;
-  font-weight: 600;
-  color: #333;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.occupancy-state {
-  font-size: 13px;
-  font-weight: 600;
-}
-.is-free .occupancy-state {
-  color: #2f7d55;
-}
-.is-busy .occupancy-state {
-  color: #b0413e;
-}
-.occupancy-detail {
-  font-size: 12px;
-  color: var(--texto-secundario);
 }
 
 .agenda {
@@ -366,7 +512,7 @@
 }
 .agenda-resource {
   font-weight: 600;
-  color: #333;
+  color: var(--texto);
 }
 .agenda-user {
   font-size: 12px;
@@ -375,15 +521,7 @@
 
 /* ---------- Responsivo ---------- */
 @media (max-width: 768px) {
-  .home-hero {
-    padding: 32px 24px;
-  }
   .home-hero h1 {
-    font-size: 26px;
-  }
-  .home-deco-dots,
-  .home-deco-circle,
-  .home-deco-plus {
-    display: none;
+    font-size: 21px;
   }
 }

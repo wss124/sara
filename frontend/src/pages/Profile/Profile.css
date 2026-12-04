@@ -1,0 +1,121 @@
+.perfil {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+/* ---------- Cartão com a identidade do usuário ---------- */
+.perfil-cartao {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 32px 24px 24px;
+  border-radius: var(--raio);
+  text-align: center;
+  background: var(--superficie);
+  box-shadow: var(--sombra);
+}
+.perfil-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 92px;
+  height: 92px;
+  margin-bottom: 8px;
+  border: 3px solid var(--dourado);
+  border-radius: 50%;
+  font-family: var(--fonte-titulo);
+  font-size: 32px;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, var(--marinho) 0%, var(--marinho-escuro) 100%);
+}
+.perfil-cartao h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--marinho);
+}
+.perfil-papel {
+  padding: 2px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--azul);
+  background: rgba(43, 87, 151, 0.1);
+}
+.perfil-papel.is-admin {
+  color: #8a6514;
+  background: rgba(201, 164, 76, 0.18);
+}
+.perfil-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin: 16px 0 0;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--borda);
+  list-style: none;
+  font-size: 13px;
+  color: var(--texto-secundario);
+}
+.perfil-info li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  text-align: left;
+}
+.perfil-info li span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.perfil-info .anticon {
+  color: var(--texto-suave);
+}
+
+/* ---------- Formulários ---------- */
+.perfil-forms {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.perfil-secao {
+  padding: 24px 28px;
+  border-radius: var(--raio);
+  background: var(--superficie);
+  box-shadow: var(--sombra);
+}
+.perfil-secao h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--marinho);
+}
+.perfil-secao > p {
+  margin: 2px 0 18px;
+  font-size: 13px;
+  color: var(--texto-secundario);
+}
+.perfil-duas-colunas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 16px;
+}
+
+@media (max-width: 900px) {
+  .perfil {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .perfil-duas-colunas {
+    grid-template-columns: 1fr;
+  }
+  .perfil-secao {
+    padding: 20px;
+  }
+}

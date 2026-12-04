@@ -1,52 +1,5 @@
-/* Estilos compartilhados pelas páginas de solicitações e aprovações */
-.page {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-.page-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-.page-header h1 {
-  margin: 0 0 4px;
-  font-size: 28px;
-  font-weight: 700;
-  color: #0b2149;
-}
-.page-header p {
-  margin: 0;
-  color: var(--texto-secundario);
-}
-.page-primary-button {
-  border: none;
-  border-radius: 999px !important;
-  font-weight: 600;
-  background: linear-gradient(135deg, #0b2149 0%, #050f24 100%) !important;
-}
-.page-primary-button:hover {
-  opacity: 0.92;
-}
-.page-segmented {
-  align-self: flex-start;
-  max-width: 100%;
-  overflow-x: auto;
-  padding: 4px;
-  border-radius: 999px;
-}
-.page-segmented .ant-segmented-item {
-  border-radius: 999px !important;
-}
-.page-box {
-  display: flex;
-  justify-content: center;
-  padding: 48px 0;
-  border-radius: 20px;
-  background: #fff;
-}
+/* Estilos das páginas de solicitações e aprovações. A estrutura da página
+   (.page, .page-header, .page-box...) fica em styles/padrao.css */
 
 /* ---------- Lista de solicitações ---------- */
 .request-list {
@@ -58,36 +11,39 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 18px 22px;
-  border-radius: 20px;
-  background: #fff;
-  box-shadow: 0 10px 30px rgba(19, 38, 80, 0.08);
+  padding: 16px 20px;
+  border-radius: var(--raio);
+  background: var(--superficie);
+  box-shadow: var(--sombra);
+  transition: box-shadow 0.2s;
 }
-.request-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.request-item:hover {
+  box-shadow: var(--sombra-hover);
+}
+/* Foto do recurso (ou a capa padrão do tipo) */
+.request-thumb {
   flex-shrink: 0;
-  width: 46px;
-  height: 46px;
+  width: 56px;
+  height: 56px;
   border-radius: 14px;
-  font-size: 20px;
-  color: #fff;
-  background: linear-gradient(135deg, #0b2149 0%, #050f24 100%);
+  object-fit: cover;
+  background: var(--marinho);
 }
 .request-info {
   flex: 1;
   min-width: 0;
 }
 .request-info h3 {
-  margin: 0;
+  margin: 0 0 2px;
   font-size: 16px;
   font-weight: 700;
-  color: #333;
+  color: var(--texto);
 }
 .request-period {
+  display: block;
   font-size: 13px;
-  color: #050f24;
+  font-weight: 600;
+  color: var(--marinho);
   text-transform: capitalize;
 }
 .request-info p {
@@ -144,7 +100,7 @@
   background: #2b57971a;
 }
 .status-concluida {
-  color: #555;
+  color: var(--texto-secundario);
   background: #0000000d;
 }
 .status-cancelada {
@@ -177,7 +133,7 @@
 .request-acessorios {
   display: block;
   font-size: 12px;
-  color: #555;
+  color: var(--texto-secundario);
 }
 
 /* Aviso de horários já reservados no formulário */
@@ -305,7 +261,7 @@
   background: #0b2149;
 }
 .slots-resumo {
-  color: #555;
+  color: var(--texto-secundario);
 }
 .slots-resumo strong {
   font-size: 14px;
@@ -376,7 +332,7 @@
 }
 .turno-opcao-horario {
   font-size: 13px;
-  color: #555;
+  color: var(--texto-secundario);
 }
 .turno-opcao-detalhe {
   font-size: 12px;
@@ -411,7 +367,7 @@
   align-items: baseline;
   padding: 0 4px;
   font-size: 13px;
-  color: #555;
+  color: var(--texto-secundario);
 }
 .disputa-header strong {
   color: #8a6d1f;
@@ -438,7 +394,7 @@
 .serie-resumo {
   margin: 0 0 8px;
   font-size: 13px;
-  color: #555;
+  color: var(--texto-secundario);
 }
 .serie-preview ul {
   display: grid;
@@ -496,5 +452,5 @@
 }
 .serie-bloco-header span {
   font-size: 13px;
-  color: #555;
+  color: var(--texto-secundario);
 }

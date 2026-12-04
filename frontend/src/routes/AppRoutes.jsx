@@ -11,6 +11,7 @@ import Handovers from '../pages/Handovers/Handovers';
 import Accessories from '../pages/Accessories/Accessories';
 import Shifts from '../pages/Shifts/Shifts';
 import Statistics from '../pages/Statistics/Statistics';
+import Profile from '../pages/Profile/Profile';
 import UserLayout from '../layouts/UserLayout/UserLayout';
 import PrivateRoute from './PrivateRoute';
 import AdminRoute from './AdminRoute';
@@ -33,6 +34,7 @@ function AppRoutes() {
         >
           <Route path="/home" element={<Home />} />
           <Route path="/resources" element={<Resources />} />
+          <Route path="/profile" element={<Profile />} />
           <Route
             path="/requests"
             element={
