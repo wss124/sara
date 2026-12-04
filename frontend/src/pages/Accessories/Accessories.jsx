@@ -20,6 +20,7 @@ import {
   removerAcessorio,
   regularizarAcessorio,
 } from '../../services/acessorioService';
+import AbasDaSecao from '../../components/AbasDaSecao';
 import '../Requests/Requests.css';
 import { validarFormulario } from '../../utils/formulario';
 
@@ -194,6 +195,7 @@ function Accessories() {
 
   return (
     <div className="page">
+      <AbasDaSecao secao="inventario" />
       <header className="page-header">
         <div>
           <h1>Acessórios</h1>

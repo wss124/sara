@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Row, Col, Progress, Segmented, Empty, Spin, Alert, Button, message } from 'antd';
+import { Row, Col, Progress, Segmented, Empty, Spin, Button, Tooltip, message } from 'antd';
 import {
   AppstoreOutlined,
   FieldTimeOutlined,
@@ -9,6 +9,12 @@ import {
   AuditOutlined,
   ReloadOutlined,
   ToolOutlined,
+  UserOutlined,
+  FileTextOutlined,
+  WarningFilled,
+  ArrowRightOutlined,
+  CalendarOutlined,
+  EnvironmentOutlined,
 } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { carregarDashboard, ouvirAtualizacoes } from '../../services/dashboardService';
@@ -50,6 +56,40 @@ function seloDaAgenda(reserva) {
   if (reserva.status === 'EM_ANDAMENTO') return 'Em uso';
   if (dayjs().isAfter(reserva.dataInicio)) return 'Aguardando retirada';
   return null;
+}
+
+const NOMES_TIPO = { SALA: 'Sala', EQUIPAMENTO: 'Equipamento' };
+
+// Linha de apoio do card: quem está com o recurso, quando é a próxima reserva
+// ou onde ele fica
+function detalheDoRecurso(r) {
+  if (r.atual && r.ocupadoAgora) return { icone: <UserOutlined />, texto: responsavelPela(r.atual) };
+  if (r.situacao === 'LIVRE') return { icone: <CalendarOutlined />, texto: descreverProxima(r.proxima) };
+  if (r.localizacao) return { icone: <EnvironmentOutlined />, texto: r.localizacao };
+  return null;
+}
+
+// Rótulo do filtro com a quantidade de recursos naquela situação
+function rotuloFiltro(texto, quantidade) {
+  return (
+    <span className="occupancy-filter">
+      <span>{texto}</span>
+      <span className="occupancy-filter-count">{quantidade}</span>
+    </span>
+  );
+}
+
+// Quantos atrasados aparecem no aviso; o resto fica no balcão
+const MAX_ATRASADOS = 3;
+
+// "há 25 min", "há 2 h", "há 1 h 30 min", "há 3 dias"
+function tempoDeAtraso(fim) {
+  const minutos = Math.max(1, dayjs().diff(fim, 'minute'));
+  if (minutos < 60) return `há ${minutos} min`;
+  const horas = Math.floor(minutos / 60);
+  if (horas >= 48) return `há ${Math.floor(horas / 24)} dias`;
+  const resto = minutos % 60;
+  return resto ? `há ${horas} h ${resto} min` : `há ${horas} h`;
 }
 
 function hora(data) {
@@ -187,12 +227,22 @@ function Home() {
         },
   ];
 
-  const ocupacaoFiltrada = ocupacao.filter((r) => {
-    if (filtro === 'OCUPADOS') return r.ocupadoAgora;
-    if (filtro === 'LIVRES') return r.situacao === 'LIVRE';
-    if (filtro === 'MANUTENCAO') return r.situacao === 'EM_MANUTENCAO' || r.situacao === 'INDISPONIVEL';
+  // Mais atrasado primeiro
+  const atrasados = ocupacao
+    .filter((r) => r.situacao === 'ATRASADO' && r.atual)
+    .sort((a, b) => dayjs(a.atual.dataFim).diff(b.atual.dataFim));
+
+  const passaNoFiltro = (r, f) => {
+    if (f === 'OCUPADOS') return r.ocupadoAgora;
+    if (f === 'LIVRES') return r.situacao === 'LIVRE';
+    if (f === 'MANUTENCAO') return r.situacao === 'EM_MANUTENCAO' || r.situacao === 'INDISPONIVEL';
     return true;
-  });
+  };
+  const ocupacaoFiltrada = ocupacao.filter((r) => passaNoFiltro(r, filtro));
+  const opcoesFiltro = FILTROS.map((f) => ({
+    value: f.value,
+    label: rotuloFiltro(f.label, ocupacao.filter((r) => passaNoFiltro(r, f.value)).length),
+  }));
 
   // Agenda do dia filtrada pelas reservas que caem no turno escolhido
   const turnoFiltro = turnos.find((t) => t.id === turnoAgenda);
@@ -208,51 +258,82 @@ function Home() {
   return (
     <div className="home">
       <section className="home-hero">
-        <span className="home-deco home-deco-circle" />
-        <span className="home-deco home-deco-plus">+</span>
-        <span className="home-deco home-deco-dots" />
-
-        <div className="home-hero-content">
-          <span className="home-hero-tag">SARA</span>
+        <div>
+          <span className="home-hero-date">{dayjs().format('dddd, D [de] MMMM')}</span>
           <h1>{primeiroNome ? `Olá, ${primeiroNome}!` : 'Bem-vindo ao SARA'}</h1>
-          <p>
-            Consulte recursos acadêmicos, verifique sua disponibilidade e
-            acompanhe suas solicitações em um só lugar.
-          </p>
         </div>
+        <Button
+          type="primary"
+          icon={isAdmin ? <AuditOutlined /> : <FileTextOutlined />}
+          onClick={() => navigate(isAdmin ? '/approvals' : '/requests')}
+        >
+          {isAdmin ? 'Analisar pedidos' : 'Minhas solicitações'}
+        </Button>
       </section>
 
       <div className="home-section-header">
         <h2 className="home-section-title">Visão geral</h2>
-        <div className="home-refresh-area">
-          <span
+        {/* Selo discreto: o painel se atualiza sozinho; o horário fica na dica
+            e o clique força uma nova carga */}
+        <Tooltip
+          title={`${
+            aoVivo
+              ? 'O painel muda sozinho assim que algo acontece.'
+              : 'Sem conexão em tempo real; o painel atualiza a cada minuto.'
+          } Atualizado às ${dayjs(dados.geradoEm).format('HH:mm:ss')}. Clique para atualizar.`}
+        >
+          <button
+            type="button"
             className={`home-live${aoVivo ? ' is-on' : ''}`}
-            title={
-              aoVivo
-                ? 'O painel muda sozinho assim que algo acontece no sistema.'
-                : 'Sem conexão em tempo real; o painel atualiza a cada minuto.'
-            }
+            onClick={carregar}
+            aria-label={`Atualizar painel (atualizado às ${dayjs(dados.geradoEm).format('HH:mm:ss')})`}
           >
-            <i /> {aoVivo ? 'Ao vivo' : 'Reconectando'}
-          </span>
-          <button type="button" className="home-refresh" onClick={carregar}>
-            <ReloadOutlined spin={atualizando} /> Atualizado às{' '}
-            {dayjs(dados.geradoEm).format('HH:mm:ss')}
+            {atualizando ? <ReloadOutlined spin /> : <i />}
+            <span>{aoVivo ? 'Ao vivo' : 'Reconectando'}</span>
           </button>
-        </div>
+        </Tooltip>
       </div>
 
       {isAdmin && recursos.atrasados > 0 && (
-        <Alert
-          type="error"
-          showIcon
-          title={`${recursos.atrasados} recurso(s) com devolução atrasada.`}
-          action={
-            <Button size="small" danger onClick={() => navigate('/handovers')}>
-              Ver no balcão
+        <section className="late-panel" aria-label="Devoluções atrasadas">
+          <div className="late-panel-header">
+            <span className="late-panel-icon">
+              <WarningFilled />
+            </span>
+            <div className="late-panel-titulo">
+              <strong>
+                {recursos.atrasados === 1
+                  ? '1 devolução atrasada'
+                  : `${recursos.atrasados} devoluções atrasadas`}
+              </strong>
+              <span>Registre a devolução no balcão ou fale com o responsável.</span>
+            </div>
+            <Button danger onClick={() => navigate('/handovers')}>
+              Ver no balcão <ArrowRightOutlined />
             </Button>
-          }
-        />
+          </div>
+
+          {atrasados.length > 0 && (
+            <ul className="late-list">
+              {atrasados.slice(0, MAX_ATRASADOS).map((r) => (
+                <li key={r.id}>
+                  <img src={capaDoRecurso(r)} alt="" loading="lazy" />
+                  <div className="late-info">
+                    <span className="late-nome">{r.nome}</span>
+                    <span className="late-quem">{responsavelPela(r.atual)}</span>
+                  </div>
+                  <div className="late-tempo">
+                    <strong>{tempoDeAtraso(r.atual.dataFim)}</strong>
+                    <span>era até {hora(r.atual.dataFim)}</span>
+                  </div>
+                </li>
+              ))}
+              {atrasados.length > MAX_ATRASADOS && (
+                <li className="late-mais">e mais {atrasados.length - MAX_ATRASADOS} no balcão</li>
+              )}
+            </ul>
+          )}
+        </section>
       )}
 
       <Row gutter={[16, 16]}>
@@ -284,7 +365,7 @@ function Home() {
                   {recursos.ocupados} de {recursos.total} recursos em uso ({taxa}%)
                 </span>
               </div>
-              <Segmented options={FILTROS} value={filtro} onChange={setFiltro} />
+              <Segmented options={opcoesFiltro} value={filtro} onChange={setFiltro} />
             </div>
 
             <Progress
@@ -297,24 +378,34 @@ function Home() {
               <Empty description="Nenhum recurso nesta situação" />
             ) : (
               <div className="occupancy-grid">
-                {ocupacaoFiltrada.map((r) => (
-                  <div key={r.id} className={`occupancy-item ${SITUACOES[r.situacao].className}`}>
-                    <div className="occupancy-top">
-                      <img className="occupancy-thumb" src={capaDoRecurso(r)} alt="" loading="lazy" />
-                      <span className="occupancy-name">
-                        <span className="occupancy-icon">{ICONES_TIPO[r.tipo]}</span> {r.nome}
-                      </span>
-                    </div>
-                    <span className="occupancy-state">{SITUACOES[r.situacao].texto(r)}</span>
-                    <span className="occupancy-detail">
-                      {r.atual && r.ocupadoAgora
-                        ? responsavelPela(r.atual)
-                        : r.situacao === 'LIVRE'
-                          ? descreverProxima(r.proxima)
-                          : r.localizacao || ''}
-                    </span>
-                  </div>
-                ))}
+                {ocupacaoFiltrada.map((r) => {
+                  const detalhe = detalheDoRecurso(r);
+                  return (
+                    <article key={r.id} className={`occupancy-item ${SITUACOES[r.situacao].className}`}>
+                      <div className="occupancy-cover">
+                        <img src={capaDoRecurso(r)} alt="" loading="lazy" />
+                        <span className="occupancy-type">
+                          {ICONES_TIPO[r.tipo]} {NOMES_TIPO[r.tipo]}
+                        </span>
+                      </div>
+                      <div className="occupancy-body">
+                        <span className="occupancy-name" title={r.nome}>
+                          {r.nome}
+                        </span>
+                        <span className="occupancy-state">
+                          <i className="occupancy-dot" />
+                          <span>{SITUACOES[r.situacao].texto(r)}</span>
+                        </span>
+                        {detalhe && (
+                          <span className="occupancy-detail">
+                            {detalhe.icone}
+                            <span>{detalhe.texto}</span>
+                          </span>
+                        )}
+                      </div>
+                    </article>
+                  );
+                })}
               </div>
             )}
           </section>

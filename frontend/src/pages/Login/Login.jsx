@@ -2,6 +2,7 @@ import { useState } from "react";
 import { UserOutlined, LockOutlined } from "@ant-design/icons";
 import { Link, useNavigate } from "react-router-dom";
 import { loginRequest } from '../../services/authService';
+import ReenviarConfirmacao from '../../components/ReenviarConfirmacao';
 import './Login.css'
 import { Form, Button, Input, Checkbox, message } from "antd";
 
@@ -10,11 +11,14 @@ import { Form, Button, Input, Checkbox, message } from "antd";
 
 export default function Login(){
     const [loading, setLoading] = useState(false);
+    // E-mail da conta que ainda não confirmou o cadastro
+    const [naoConfirmado, setNaoConfirmado] = useState(null);
     const navigate = useNavigate();
 
     const onFinish = async (values) => {
 
         setLoading(true);
+        setNaoConfirmado(null);
         try{
             const data = await loginRequest(values.email, values.senha);
 
@@ -26,6 +30,10 @@ export default function Login(){
     navigate('/home');
         } catch (error){
             setLoading(false);
+        if (error.response?.data?.codigo === 'EMAIL_NAO_CONFIRMADO') {
+          setNaoConfirmado(values.email.trim().toLowerCase());
+          return;
+        }
         const msg = error.response?.data?.error || 'Erro ao fazer login.';
      message.error(msg);
         }
@@ -52,6 +60,16 @@ export default function Login(){
 
        <div className="login-form-side">
          <h2 className="login-form-title">Entrar</h2>
+
+         {naoConfirmado && (
+           <div className="confirmacao-aviso" role="alert">
+             <span>
+               <strong>Confirme seu e-mail para entrar.</strong> Enviamos um link para{' '}
+               {naoConfirmado} no cadastro.
+             </span>
+             <ReenviarConfirmacao email={naoConfirmado} />
+           </div>
+         )}
 
          <Form
            name="login"

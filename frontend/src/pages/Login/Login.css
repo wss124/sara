@@ -18,6 +18,34 @@
   overflow: hidden;
   box-shadow: 0 30px 80px rgba(19, 38, 80, 0.25);
 }
+/* Card único, sem o painel lateral (confirmação de e-mail) */
+.login-box.login-box-simples {
+  max-width: 520px;
+  min-height: 0;
+  justify-content: center;
+  padding: 24px 16px;
+}
+.confirmacao-reenvio {
+  width: 100%;
+  max-width: 340px;
+  margin: 0 auto;
+}
+/* Aviso de e-mail a confirmar, no cadastro e no login */
+.confirmacao-aviso {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: 16px;
+  border-radius: 14px;
+  color: #3d4554;
+  background: #fbf6e8;
+  border: 1px solid rgba(201, 164, 76, 0.45);
+}
+.confirmacao-aviso strong {
+  color: #0b2149;
+}
+
 /* ---------- Painel esquerdo ---------- */
 .login-side {
   position: relative;

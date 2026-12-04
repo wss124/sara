@@ -17,13 +17,22 @@ async function main() {
   const existente = await prisma.usuario.findUnique({ where: { email } });
 
   if (existente) {
-    await prisma.usuario.update({ where: { email }, data: { perfil: 'ADMIN' } });
+    await prisma.usuario.update({
+      where: { email },
+      data: { perfil: 'ADMIN', emailConfirmadoEm: existente.emailConfirmadoEm ?? new Date() },
+    });
     console.log(`Usuário ${email} promovido a ADMIN.`);
     return;
   }
 
   await prisma.usuario.create({
-    data: { nome, email, senha: await bcrypt.hash(senha, 10), perfil: 'ADMIN' },
+    data: {
+      nome,
+      email,
+      senha: await bcrypt.hash(senha, 10),
+      perfil: 'ADMIN',
+      emailConfirmadoEm: new Date(),
+    },
   });
   console.log(`Administrador ${email} criado.`);
 }

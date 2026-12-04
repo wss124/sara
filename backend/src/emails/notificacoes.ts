@@ -3,7 +3,7 @@
 import { prisma } from '../lib/prisma';
 import { enviarEmSegundoPlano, type Email } from '../lib/email';
 import * as templates from './templates';
-import type { ReservaEmail, SerieEmail, DataRecusada } from './templates';
+import type { ReservaEmail, SerieEmail, DataRecusada, MotivoForaDeUso } from './templates';
 
 async function emailsDosAdmins() {
   const admins = await prisma.usuario.findMany({ where: { perfil: 'ADMIN' }, select: { email: true } });
@@ -19,6 +19,10 @@ function paraAdmins(montar: (admins: string[]) => Email) {
   emailsDosAdmins()
     .then((admins) => admins.length > 0 && enviarEmSegundoPlano(montar(admins)))
     .catch((error) => console.error('Erro ao buscar administradores para e-mail:', error));
+}
+
+export function confirmacaoDeEmail(u: { nome: string; email: string }, token: string, validadeHoras: number) {
+  enviarEmSegundoPlano(templates.confirmacaoDeEmail(u, token, validadeHoras));
 }
 
 export function pedidoCriado(r: ReservaEmail) {
@@ -67,7 +71,7 @@ export function resumoDiario(resumo: templates.ResumoDiario) {
   paraAdmins((admins) => templates.resumoDiarioParaAdmins(resumo, admins));
 }
 
-export function recursoForaDeUso(reservas: ReservaEmail[], estado: 'EM_MANUTENCAO' | 'INDISPONIVEL') {
+export function recursoForaDeUso(reservas: ReservaEmail[], estado: MotivoForaDeUso) {
   for (const r of reservas) paraProfessor(r, () => templates.recursoForaDeUso(r, estado));
 }
 

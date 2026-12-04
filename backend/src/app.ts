@@ -12,11 +12,13 @@ import { configuracaoRoutes } from './routes/configuracaoRoutes';
 import { estatisticaRoutes } from './routes/estatisticaRoutes';
 import { UPLOADS_DIR } from './lib/upload';
 import { avisarMudanca } from './lib/eventos';
+import { rotaInexistente, tratarErros } from './middlewares/erros';
+import { opcoesDeCors } from './lib/origens';
 
 // Aplicação Express sem o listen, para ser usada pelo servidor e pelos testes
 export const app = express();
 
-app.use(cors());
+app.use(cors(opcoesDeCors()));
 app.use(express.json());
 app.use('/uploads', express.static(UPLOADS_DIR));
 
@@ -45,3 +47,7 @@ app.use('/turnos', turnoRoutes);
 app.use('/recorrencias', recorrenciaRoutes);
 app.use('/configuracoes', configuracaoRoutes);
 app.use('/estatisticas', estatisticaRoutes);
+
+// Sempre por último: rota inexistente e erros não tratados respondem em JSON
+app.use(rotaInexistente);
+app.use(tratarErros);

@@ -10,7 +10,8 @@ import {
 import { periodoDaSolicitacao, descreverAcessorios, descreverSerie } from '../../utils/format';
 import { cancelarSerie } from '../../services/recorrenciaService';
 import RequestModal from './RequestModal';
-import { STATUS, ICONES_TIPO } from './constants';
+import { STATUS } from './constants';
+import { capaDoRecurso } from '../../utils/recursoFoto';
 import './Requests.css';
 
 function Requests() {
@@ -126,7 +127,7 @@ function Requests() {
         <div className="request-list">
           {filtradas.map((s) => (
             <div className="request-item" key={s.id}>
-              <div className="request-icon">{ICONES_TIPO[s.recurso.tipo]}</div>
+              <img className="request-thumb" src={capaDoRecurso(s.recurso)} alt="" loading="lazy" />
 
               <div className="request-info">
                 <h3>{s.recurso.nome}</h3>

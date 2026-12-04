@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 
 import Login from '../pages/Login/Login';
 import Register from '../pages/Register/Register';
+import ConfirmarEmail from '../pages/ConfirmarEmail/ConfirmarEmail';
 import Home from '../pages/Home/Home';
 import Resources from '../pages/Resources/Resources';
 import Requests from '../pages/Requests/Requests';
@@ -11,6 +12,7 @@ import Handovers from '../pages/Handovers/Handovers';
 import Accessories from '../pages/Accessories/Accessories';
 import Shifts from '../pages/Shifts/Shifts';
 import Statistics from '../pages/Statistics/Statistics';
+import Profile from '../pages/Profile/Profile';
 import UserLayout from '../layouts/UserLayout/UserLayout';
 import PrivateRoute from './PrivateRoute';
 import AdminRoute from './AdminRoute';
@@ -23,6 +25,7 @@ function AppRoutes() {
         <Route path="/" element={<Navigate to="/login" replace />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/confirmar-email" element={<ConfirmarEmail />} />
 
         <Route
           element={
@@ -33,6 +36,7 @@ function AppRoutes() {
         >
           <Route path="/home" element={<Home />} />
           <Route path="/resources" element={<Resources />} />
+          <Route path="/profile" element={<Profile />} />
           <Route
             path="/requests"
             element={

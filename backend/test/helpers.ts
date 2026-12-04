@@ -3,12 +3,14 @@ import request from 'supertest';
 import { app } from '../src/app';
 import { prisma } from '../src/lib/prisma';
 import { JWT_SECRET } from '../src/lib/jwt';
+import { zerarLimites } from '../src/middlewares/limiteDeTentativas';
 
 export { prisma };
 export const api = () => request(app);
 
 // Apaga os dados entre os testes, respeitando as chaves estrangeiras
 export async function limparBanco() {
+  zerarLimites();
   const tabelas = await prisma.$queryRawUnsafe<{ tablename: string }[]>(
     `SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename <> '_prisma_migrations'`
   );
@@ -27,6 +29,7 @@ export async function criarUsuario(perfil: 'PROFESSOR' | 'ADMIN' = 'PROFESSOR') 
       email: `usuario${contador}@prp.uespi.br`,
       senha: 'hash-irrelevante',
       perfil,
+      emailConfirmadoEm: new Date(),
     },
   });
   const token = jwt.sign({ id: usuario.id, perfil: usuario.perfil }, JWT_SECRET);
