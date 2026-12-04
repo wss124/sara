@@ -18,6 +18,7 @@ import { PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { listarTurnos, criarTurno, atualizarTurno, removerTurno } from '../../services/turnoService';
 import { obterConfiguracao, atualizarConfiguracao } from '../../services/configuracaoService';
+import AbasDaSecao from '../../components/AbasDaSecao';
 import '../Requests/Requests.css';
 import { validarFormulario } from '../../utils/formulario';
 
@@ -200,6 +201,7 @@ function Shifts() {
 
   return (
     <div className="page">
+      <AbasDaSecao secao="configuracoes" />
       <header className="page-header">
         <div>
           <h1>Turnos e prazos</h1>

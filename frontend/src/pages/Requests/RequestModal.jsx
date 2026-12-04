@@ -6,7 +6,7 @@ import TimeSlotGrid from './TimeSlotGrid';
 import TurnoPicker from './TurnoPicker';
 import AcessoriosDoPedido from './AcessoriosDoPedido';
 import SeriePreview from './SeriePreview';
-import { criarSerie } from '../../services/recorrenciaService';
+import { criarSerie, lancarSerie } from '../../services/recorrenciaService';
 import { listarRecursos } from '../../services/recursoService';
 import {
   consultarOcupacao,
@@ -24,7 +24,8 @@ import { validarFormulario } from '../../utils/formulario';
 // Com `admin`, o modal vira "Nova reserva": o admin escolhe para quem é a
 // reserva (ou uso institucional) e ela já é registrada como aprovada.
 // dataInicial ("AAAA-MM-DD") e turnoInicial vêm da agenda semanal do recurso.
-// O professor também pode repetir o pedido toda semana (série).
+// Professor e admin podem repetir a reserva toda semana (série): a do
+// professor vai para aprovação; a do admin já é registrada como aprovada.
 // Para o professor, o calendário e os horários respeitam as regras de
 // antecedência; o admin lança reservas para qualquer horário futuro.
 
@@ -85,7 +86,7 @@ function RequestModal({
   const ateData = Form.useWatch('ateData', form);
   const acessoriosEscolhidos = Form.useWatch('acessorios', form);
   const porTurno = modo === 'TURNO';
-  const semanal = !admin && repetir === 'SEMANAL';
+  const semanal = repetir === 'SEMANAL';
   const institucional = admin && paraQuem === 'INSTITUCIONAL';
   const recursoSelecionado = recursos.find((r) => r.id === recursoId);
   const chave = recursoId && data ? `${recursoId}-${data.valueOf()}` : null;
@@ -214,12 +215,30 @@ function RequestModal({
   };
 
   const enviarSerie = async () => {
-    const resultado = await criarSerie({
+    const dados = {
       ...parametrosSerie,
       observacao: form.getFieldValue('observacao'),
       ignorarDatas: form.getFieldValue('ignorarDatas') ?? [],
-    });
-    message.success(`Série enviada: ${resultado.criadas} data(s) aguardam a aprovação do administrador.`);
+    };
+    // O admin lança a série já aprovada; o professor envia para aprovação
+    const resultado = admin
+      ? await lancarSerie({
+          ...dados,
+          institucional,
+          usuarioId: institucional ? undefined : form.getFieldValue('usuarioId'),
+        })
+      : await criarSerie(dados);
+    message.success(
+      admin
+        ? `Série registrada: ${resultado.criadas} data(s) já aprovada(s).`
+        : `Série enviada: ${resultado.criadas} data(s) aguardam a aprovação do administrador.`
+    );
+    if (resultado.pendentesConflitantes > 0) {
+      message.warning(
+        `Há ${resultado.pendentesConflitantes} solicitação(ões) pendente(s) nessas datas. Recuse-as em Aprovações.`,
+        6
+      );
+    }
     if (resultado.puladas.length > 0) {
       message.warning(`${resultado.puladas.length} data(s) indisponível(is) ficaram de fora.`, 6);
     }
@@ -302,7 +321,15 @@ function RequestModal({
       open={open}
       onCancel={onClose}
       onOk={salvar}
-      okText={admin ? 'Registrar reserva' : semanal ? 'Enviar série' : 'Enviar solicitação'}
+      okText={
+        admin
+          ? semanal
+            ? 'Registrar série'
+            : 'Registrar reserva'
+          : semanal
+            ? 'Enviar série'
+            : 'Enviar solicitação'
+      }
       cancelText="Cancelar"
       confirmLoading={salvando}
       width={720}
@@ -426,17 +453,15 @@ function RequestModal({
           </Form.Item>
         )}
 
-        {!admin && (
-          <Form.Item name="repetir" label="Repetição">
-            <Segmented
-              block
-              options={[
-                { label: 'Só neste dia', value: 'UMA_VEZ' },
-                { label: 'Toda semana', value: 'SEMANAL' },
-              ]}
-            />
-          </Form.Item>
-        )}
+        <Form.Item name="repetir" label="Repetição">
+          <Segmented
+            block
+            options={[
+              { label: 'Só neste dia', value: 'UMA_VEZ' },
+              { label: 'Toda semana', value: 'SEMANAL' },
+            ]}
+          />
+        </Form.Item>
 
         {semanal && (
           <>

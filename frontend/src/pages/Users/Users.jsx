@@ -3,6 +3,7 @@ import { Table, Select, Segmented, Alert, Tag, message } from 'antd';
 import dayjs from 'dayjs';
 import { listarUsuarios, alterarPerfil } from '../../services/usuarioService';
 import { getUsuarioLogado } from '../../utils/format';
+import AbasDaSecao from '../../components/AbasDaSecao';
 import '../Requests/Requests.css';
 
 const PERFIS = [
@@ -73,6 +74,7 @@ function Users() {
 
   return (
     <div className="page">
+      <AbasDaSecao secao="configuracoes" />
       <header className="page-header">
         <div>
           <h1>Usuários</h1>
@@ -84,17 +86,16 @@ function Users() {
         type="info"
         showIcon
         title="A mudança de perfil vale a partir do próximo login do usuário."
-        style={{ marginBottom: 16 }}
       />
 
       <Segmented
+        className="page-segmented"
         value={filtro}
         onChange={(valor) => {
           setLoading(true);
           setFiltro(valor);
         }}
         options={[{ value: 'TODOS', label: 'Todos' }, ...PERFIS]}
-        style={{ marginBottom: 16 }}
       />
 
       <Table

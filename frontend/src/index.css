@@ -8,6 +8,29 @@ html, body, #root {
   height: 100%;
 }
 
+/* Tipografia: Inter no texto (feita para leitura em tela) e Plus Jakarta Sans
+   nos títulos e números de destaque. As duas vêm instaladas com o projeto
+   (@fontsource), então funcionam mesmo sem internet. */
+:root {
+  --fonte-texto: 'Inter Variable', 'Segoe UI', Roboto, sans-serif;
+  --fonte-titulo: 'Plus Jakarta Sans Variable', 'Inter Variable', 'Segoe UI', sans-serif;
+
+  /* Cores de texto com contraste suficiente sobre fundo claro (WCAG AA) */
+  --texto: #1f2733;
+  --texto-secundario: #555e6c;
+  --texto-suave: #6b7280;
+}
+
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--fonte-texto);
+  color: var(--texto);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4,
+.stat-value {
+  font-family: var(--fonte-titulo);
+  letter-spacing: -0.01em;
 }

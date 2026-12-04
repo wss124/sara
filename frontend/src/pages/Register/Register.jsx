@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { UserOutlined, MailOutlined, LockOutlined } from '@ant-design/icons';
 import { Link, useNavigate } from 'react-router-dom';
-import { Form, Button, Input, message } from 'antd';
+import { Form, Button, Input, Result, message } from 'antd';
 import { registerRequest } from '../../services/authService';
+import ReenviarConfirmacao from '../../components/ReenviarConfirmacao';
 import '../Login/Login.css';
 
 // Mesmos domínios aceitos pelo backend; a API valida de novo no cadastro
@@ -18,14 +19,15 @@ function emailInstitucional(_, valor) {
 
 export default function Register() {
   const [loading, setLoading] = useState(false);
+  // E-mail da conta criada, aguardando a confirmação pelo link
+  const [criadaPara, setCriadaPara] = useState(null);
   const navigate = useNavigate();
 
   const onFinish = async ({ nome, email, senha }) => {
     setLoading(true);
     try {
-      await registerRequest(nome, email, senha);
-      message.success('Conta criada! Agora é só entrar.');
-      navigate('/login');
+      const conta = await registerRequest(nome, email, senha);
+      setCriadaPara(conta.email);
     } catch (error) {
       message.error(error.response?.data?.error || 'Erro ao criar conta.');
     } finally {
@@ -55,6 +57,25 @@ export default function Register() {
         </div>
 
         <div className="login-form-side">
+          {criadaPara ? (
+            <Result
+              status="success"
+              title="Confirme seu e-mail"
+              subTitle={
+                <>
+                  Enviamos um link para <strong>{criadaPara}</strong>. Abra o e-mail e clique em
+                  “Confirmar meu e-mail” para ativar a conta. O link vale por 24 horas.
+                </>
+              }
+              extra={[
+                <ReenviarConfirmacao key="reenviar" email={criadaPara} size="large" />,
+                <Button key="login" type="link" onClick={() => navigate('/login')}>
+                  Ir para o login
+                </Button>,
+              ]}
+            />
+          ) : (
+          <>
           <h2 className="login-form-title">Criar conta</h2>
 
           <Form
@@ -123,6 +144,8 @@ export default function Register() {
           <p className="login-register">
             Já tem conta? <Link to="/login">Entrar</Link>
           </p>
+          </>
+          )}
         </div>
       </div>
     </div>

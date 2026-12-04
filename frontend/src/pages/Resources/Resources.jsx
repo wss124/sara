@@ -47,6 +47,7 @@ import AgendaSemanalModal from '../../components/AgendaSemanalModal';
 import { listarAcessorios, definirKitRecurso } from '../../services/acessorioService';
 import KitEditor from './KitEditor';
 import { CAPAS_PADRAO, capaDoRecurso } from '../../utils/recursoFoto';
+import AbasDaSecao from '../../components/AbasDaSecao';
 import './Resources.css';
 import { validarFormulario } from '../../utils/formulario';
 
@@ -213,8 +214,12 @@ function Resources() {
 
   const alternarAtivo = async (recurso) => {
     try {
-      await atualizarRecurso(recurso.id, { ativo: !recurso.ativo });
+      const resultado = await atualizarRecurso(recurso.id, { ativo: !recurso.ativo });
       carregar();
+      // Ao desativar, mostra as reservas aprovadas que ainda vão acontecer
+      if (resultado?.reservasAfetadas?.length) {
+        setAfetadas({ recurso: recurso.nome, reservas: resultado.reservasAfetadas });
+      }
     } catch (error) {
       message.error(error.response?.data?.error || 'Erro ao atualizar recurso.');
     }
@@ -244,8 +249,9 @@ function Resources() {
   };
 
   return (
-    <div className="resources">
-      <header className="resources-header">
+    <div className="page">
+      {isAdmin && <AbasDaSecao secao="inventario" />}
+      <header className="page-header">
         <div>
           <h1>Recursos acadêmicos</h1>
           <p>Salas e equipamentos disponíveis para agendamento.</p>
@@ -255,7 +261,7 @@ function Resources() {
             type="primary"
             size="large"
             icon={<PlusOutlined />}
-            className="resources-new"
+            className="page-primary-button"
             onClick={() => abrirModal()}
           >
             Novo recurso

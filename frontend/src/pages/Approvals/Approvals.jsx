@@ -12,7 +12,8 @@ import RequestModal from '../Requests/RequestModal';
 import SemVagaModal from './SemVagaModal';
 import { periodoDaSolicitacao, descreverAcessorios, descreverSerie } from '../../utils/format';
 import { aprovarSerie, recusarSerie } from '../../services/recorrenciaService';
-import { STATUS, ICONES_TIPO } from '../Requests/constants';
+import { STATUS } from '../Requests/constants';
+import { capaDoRecurso } from '../../utils/recursoFoto';
 import '../Requests/Requests.css';
 
 const PERFIS = { PROFESSOR: 'Professor', ADMIN: 'Administrador' };
@@ -170,7 +171,7 @@ function Approvals() {
   function renderItem(s) {
     return (
       <div className="request-item" key={s.id}>
-        <div className="request-icon">{ICONES_TIPO[s.recurso.tipo]}</div>
+        <img className="request-thumb" src={capaDoRecurso(s.recurso)} alt="" loading="lazy" />
 
         <div className="request-info">
           <h3>{s.recurso.nome}</h3>

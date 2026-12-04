@@ -3,9 +3,12 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import Login from '../../src/pages/Login/Login';
-import { loginRequest } from '../../src/services/authService';
+import { loginRequest, reenviarConfirmacao } from '../../src/services/authService';
 
-vi.mock('../../src/services/authService', () => ({ loginRequest: vi.fn() }));
+vi.mock('../../src/services/authService', () => ({
+  loginRequest: vi.fn(),
+  reenviarConfirmacao: vi.fn(),
+}));
 
 function abrirLogin() {
   render(
@@ -70,5 +73,26 @@ describe('Login', () => {
     expect(await screen.findByText('Credenciais inválidas.')).toBeInTheDocument();
     expect(screen.queryByText('página inicial')).not.toBeInTheDocument();
     await waitFor(() => expect(localStorage.getItem('sara_token')).toBeNull());
+  });
+
+  it('conta sem e-mail confirmado mostra o aviso e permite reenviar o link', async () => {
+    loginRequest.mockImplementation(async () => {
+      throw Object.assign(new Error('403'), {
+        response: { data: { error: 'Confirme seu e-mail.', codigo: 'EMAIL_NAO_CONFIRMADO' } },
+      });
+    });
+    reenviarConfirmacao.mockResolvedValue({ message: 'Enviamos um novo link.' });
+
+    abrirLogin();
+    await preencher('Ana@PRP.uespi.br', 'senha123');
+
+    const aviso = (await screen.findByText('Confirme seu e-mail para entrar.')).closest(
+      '.confirmacao-aviso'
+    );
+    expect(aviso).toHaveTextContent('ana@prp.uespi.br');
+
+    await userEvent.setup().click(screen.getByRole('button', { name: /Reenviar link/ }));
+    await waitFor(() => expect(reenviarConfirmacao).toHaveBeenCalledWith('ana@prp.uespi.br'));
+    expect(await screen.findByRole('button', { name: /Reenviar link \(\d+s\)/ })).toBeDisabled();
   });
 });

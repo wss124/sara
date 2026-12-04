@@ -18,6 +18,12 @@ export async function cancelarSerie(id) {
 }
 
 // Administrador
+// Lança uma série já aprovada (institucional ou em nome de um professor)
+export async function lancarSerie(dados) {
+  const response = await api.post('/recorrencias/reservas', dados);
+  return response.data;
+}
+
 export async function aprovarSerie(id) {
   const response = await api.patch(`/recorrencias/${id}/aprovar`);
   return response.data;
